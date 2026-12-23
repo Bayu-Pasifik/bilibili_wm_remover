@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilibili WM Remover, penghapus watermark video untuk Windows</title>
+<meta name="description" content="Aplikasi Windows gratis untuk menambal watermark pada video unduhan Bilibili. Tandai kotaknya, lihat hasilnya, proses banyak video sekaligus.">
+<meta property="og:title" content="Bilibili WM Remover">
+<meta property="og:description" content="Tandai watermark, lihat hasilnya, proses. Gratis untuk Windows.">
+<meta property="og:image" content="https://bayu-pasifik.github.io/bilibili_wm_remover/assets/app-kotak.jpg">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#171a45; --dusk:#2b2f77; --teal:#1fb6d9; --amber:#ffc940;
+  --peach:#ffb37a; --paper:#f2f5fc; --ink:#1b1e42; --mist:#c3c8ee;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Figtree",system-ui,sans-serif;
+  --wrap:min(1120px,100% - 40px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:400 1.0625rem/1.65 var(--body);background:var(--night);color:#fff;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.wrap{width:var(--wrap);margin-inline:auto}
+h1,h2,h3{font-family:var(--display);line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(2rem,4.5vw,3.25rem);font-weight:700;font-stretch:85%;letter-spacing:0}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.05rem var(--display);text-decoration:none}
+nav{display:flex;gap:24px;font-size:.95rem}
+nav a{text-decoration:none;color:var(--mist)}
+nav a:hover{color:#fff;text-decoration:underline}
+
+.hero{padding-block:clamp(32px,6vw,72px) 0}
+h1{font-size:clamp(2.75rem,9.5vw,7.25rem);font-weight:800;font-stretch:75%;letter-spacing:0;line-height:.95}
+h1 span{display:block}
+.lead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px;margin-block:28px 40px}
+.lead p{max-width:44ch;color:var(--mist);font-size:1.15rem}
+.btn{display:inline-block;background:var(--amber);color:var(--ink);font-weight:700;text-decoration:none;
+  padding:16px 28px;border-radius:999px;transition:transform .15s,background .15s}
+.btn:hover{background:#ffd76e;transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #ffffff55}
+.btn.ghost:hover{box-shadow:inset 0 0 0 2px #fff}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+
+.stage{position:relative;aspect-ratio:16/9;border-radius:14px 14px 0 0;overflow:hidden;
+  user-select:none;touch-action:none;background:var(--dusk)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.box{position:absolute;border:3px solid var(--amber);background:#ffc9401f;cursor:grab;border-radius:3px}
+.box:active{cursor:grabbing}
+.box::after{content:"";position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:var(--amber);border-radius:2px}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#0f1236;padding:14px 18px;
+  border-radius:0 0 14px 14px;font-size:.95rem}
+.meter{flex:1;min-width:140px;height:8px;background:#ffffff1f;border-radius:8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--teal);transition:width .15s}
+.bar output{font-variant-numeric:tabular-nums;min-width:15ch;font-weight:700}
+.bar button{font:500 .95rem var(--body);color:#fff;background:none;border:1px solid #ffffff55;
+  border-radius:999px;padding:6px 16px;cursor:pointer}
+.bar button:hover{border-color:#fff}
+.note{font-size:.875rem;color:var(--mist);margin-top:12px;max-width:75ch}
+
+section{padding-block:clamp(64px,10vw,128px)}
+.light{background:var(--paper);color:var(--ink);margin-top:clamp(64px,10vw,128px)}
+.shot{border-radius:12px;box-shadow:0 30px 60px -30px #171a4577,0 0 0 1px #171a451a;width:100%;height:auto}
+
+.steps{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:48px;align-items:start;margin-top:40px}
+.steps ol{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 28px 56px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-4px;width:36px;height:36px;border-radius:50%;
+  background:var(--night);color:var(--amber);font:800 1.1rem/36px var(--display);text-align:center}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:17px;top:38px;bottom:4px;width:2px;background:#171a4526}
+.steps h3{font-size:1.35rem;margin-bottom:4px}
+.steps .shot{position:sticky;top:24px}
+
+/* Fitur digambar sebagai jalur di linimasa editor video */
+.tracks{margin-top:48px;border-top:1px solid #ffffff26}
+.track{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:center;
+  padding-block:26px;border-bottom:1px solid #ffffff26}
+.track h3{font-size:1.5rem;margin-bottom:6px}
+.track p{color:var(--mist);max-width:46ch}
+.lane{position:relative;height:44px;border-radius:8px;background:#ffffff12}
+.clip{position:absolute;top:6px;bottom:6px;left:var(--x);width:var(--w);border-radius:5px;background:var(--c,var(--teal));
+  color:var(--ink);font-size:.82rem;font-weight:700;padding-inline:10px;display:flex;align-items:center;
+  white-space:nowrap;overflow:hidden;transform-origin:left;transition:filter .15s}
+.track:hover .clip{filter:brightness(1.15)}
+
+.compare{display:grid;gap:32px;margin-top:40px}
+.limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px;margin-top:40px}
+.limits h3{font-size:1.2rem;margin-bottom:8px;border-top:3px solid var(--peach);padding-top:14px}
+
+.get{background:linear-gradient(180deg,var(--night),var(--dusk) 55%,#7a5c9e);text-align:center}
+.get p{color:#e6e8ff;margin:18px auto 28px;max-width:56ch}
+.get .actions{justify-content:center}
+code{font:500 .95em ui-monospace,Consolas,monospace;background:#0f1236;color:#fff;padding:4px 10px;border-radius:6px;
+  display:inline-block;overflow-wrap:anywhere}
+footer{background:#0f1236;color:var(--mist);font-size:.9rem;padding-block:32px}
+footer p{max-width:75ch;margin-bottom:8px}
+
+@media (max-width:760px){
+  nav{display:none}
+  .steps,.track{grid-template-columns:1fr;gap:16px}
+  .steps .shot{position:static;order:-1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <a class="brand" href="#"><img src="assets/logo.png" width="36" height="36" alt="">Bilibili WM Remover</a>
+  <nav aria-label="Utama">
+    <a href="#cara">Cara pakai</a>
+    <a href="#fitur">Fitur</a>
+    <a href="#unduh">Unduh</a>
+    <a href="https://github.com/Bayu-Pasifik/bilibili_wm_remover">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<div class="hero wrap">
+  <h1><span>Geser kotaknya.</span><span>Watermark beres.</span></h1>
+  <div class="lead">
+    <p>Aplikasi Windows gratis untuk menambal watermark pada video unduhanmu. Coba dulu di bawah ini.</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/Bayu-Pasifik/bilibili_wm_remover/releases/latest/download/bilibili_wm_remover-setup.exe">Unduh untuk Windows</a>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <img src="assets/before.jpg" width="1280" height="720" alt="Pemandangan senja dengan watermark contoh di kanan atas">
+    <img src="assets/after.jpg" width="1280" height="720" alt="" id="clean">
+    <div class="box" id="box" tabindex="0" role="application"
+         aria-label="Kotak watermark. Geser dengan mouse, sentuhan, atau tombol panah."></div>
+  </div>
+  <div class="bar">
+    <span>Watermark tertutup</span>
+    <div class="meter" aria-hidden="true"><i id="fill"></i></div>
+    <output id="pct" aria-live="polite">0%</output>
+    <button type="button" id="reset">Ulangi</button>
+  </div>
+  <p class="note">Ini simulasi: isi kotak diambil dari frame yang sudah diproses dengan filter <em>delogo</em> ffmpeg, filter yang sama dengan di aplikasi. Gambarnya ilustrasi buatan sendiri. Latar polos seperti ini hasilnya paling bersih.</p>
+</div>
+
+<section class="light" id="cara">
+  <div class="wrap">
+    <h2>Empat langkah, tanpa mengetik perintah ffmpeg</h2>
+    <div class="steps">
+      <ol>
+        <li><h3>Masukkan video</h3><p>Klik Tambah video atau seret file ke jendela. Boleh banyak sekaligus.</p></li>
+        <li><h3>Tandai watermark</h3><p>Geser kotak kuning ke atas watermark dan atur ukurannya dari pojok.</p></li>
+        <li><h3>Periksa hasilnya</h3><p>Aktifkan Pratinjau hasil, lalu geser garis pembanding antara asli dan hasil.</p></li>
+        <li><h3>Proses</h3><p>Hasil tersimpan sebagai file baru. Video asli tidak diubah.</p></li>
+      </ol>
+      <img class="shot" src="assets/app-kotak.jpg" loading="lazy" width="1899" height="1024"
+           alt="Jendela aplikasi: daftar video, pratinjau dengan kotak kuning di atas watermark, dan tombol Proses">
+    </div>
+    <div class="compare">
+      <h2>Lihat dulu, baru proses</h2>
+      <img class="shot" src="assets/app-hasil.jpg" loading="lazy" width="1899" height="1024"
+           alt="Pratinjau hasil dengan garis pembanding Asli dan Hasil">
+    </div>
+  </div>
+</section>
+
+<section id="fitur">
+  <div class="wrap">
+    <h2>Untuk antrean panjang dan watermark yang bandel</h2>
+    <div class="tracks">
+      <div class="track">
+        <div><h3>Proses satu antrean</h3><p>Posisi kotak mengikuti resolusi tiap video. Notifikasi Windows muncul saat selesai.</p></div>
+        <div class="lane" aria-hidden="true"><b class="clip" style="--x:1%;--w:32%">video 1</b><b class="clip" style="--x:34%;--w:32%">video 2</b><b class="clip" style="--x:67%;--w:32%">video 3</b></div>
+      </div>
+      <div class="track">
+        <div><h3>Rentang waktu per kotak</h3><p>Area hanya ditambal saat watermark muncul. Sisa video tetap utuh.</p></div>
+        <div class="lane" aria-hidden="true"><b class="clip" style="--x:28%;--w:40%;--c:var(--amber)">ditambal di sini saja</b></div>
+      </div>
+      <div class="track">
+        <div><h3>Kotak khusus dan preset</h3><p>Beri satu video kotak sendiri, atau simpan susunan kotak dengan nama untuk lain kali.</p></div>
+        <div class="lane" aria-hidden="true"><b class="clip" style="--x:1%;--w:48%;--c:var(--peach)">preset uploader A</b><b class="clip" style="--x:52%;--w:47%;--c:var(--amber)">khusus video ini</b></div>
+      </div>
+      <div class="track">
+        <div><h3>Encoder GPU</h3><p>NVENC, Quick Sync, atau AMF jika perangkatmu mendukung. Kalau gagal, otomatis pakai CPU. NVENC sudah diuji, dua lainnya belum.</p></div>
+        <div class="lane" aria-hidden="true"><b class="clip" style="--x:1%;--w:30%">GPU</b><b class="clip" style="--x:32%;--w:67%;--c:#8f96c9">cadangan CPU</b></div>
+      </div>
+      <div class="track">
+        <div><h3>Update dari dalam aplikasi</h3><p>Ada versi baru? Klik Perbarui. Paket diverifikasi dengan SHA-256 sebelum dipasang.</p></div>
+        <div class="lane" aria-hidden="true"><b class="clip" style="--x:1%;--w:58%">unduh</b><b class="clip" style="--x:60%;--w:20%;--c:var(--amber)">verifikasi</b><b class="clip" style="--x:81%;--w:18%;--c:var(--peach)">pasang</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="light" style="margin-top:0">
+  <div class="wrap">
+    <h2>Yang perlu kamu tahu sebelum memakai</h2>
+    <div class="limits">
+      <div><h3>Ditambal, bukan dicabut</h3><p>Watermark sudah menyatu dengan gambar. Area itu diisi dari piksel sekitarnya, jadi bisa terlihat buram di latar yang ramai.</p></div>
+      <div><h3>Video di-encode ulang</h3><p>Hasilnya H.264, dengan sedikit penurunan kualitas. Subtitle di dalam file tidak disalin.</p></div>
+      <div><h3>Posisi harus tetap</h3><p>Watermark yang terus bergerak tidak didukung.</p></div>
+      <div><h3>Hormati pembuatnya</h3><p>Pakai untuk keperluan pribadi. Jangan mengunggah ulang karya orang lain tanpa izin.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="get" id="unduh">
+  <div class="wrap">
+    <h2>Unduh dan coba</h2>
+    <p>Untuk Windows 64-bit. Dipasang tanpa hak admin. Videomu diproses di komputer sendiri; jaringan hanya dipakai untuk cek dan unduh update.</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/Bayu-Pasifik/bilibili_wm_remover/releases/latest/download/bilibili_wm_remover-setup.exe">Unduh installer</a>
+      <a class="btn ghost" href="https://github.com/Bayu-Pasifik/bilibili_wm_remover/releases/latest/download/bilibili_wm_remover-windows-x64.zip">Unduh versi portable</a>
+    </div>
+    <p>Aplikasi butuh ffmpeg. Pasang lewat terminal dengan <code>winget install Gyan.FFmpeg</code></p>
+    <p>Installer belum ditandatangani. Jika Windows SmartScreen muncul, klik <strong>More info</strong> lalu <strong>Run anyway</strong>.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Proyek pribadi, tidak berafiliasi dengan dan tidak didukung oleh Bilibili.</p>
+    <p><a href="https://github.com/Bayu-Pasifik/bilibili_wm_remover">Kode sumber di GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), box = $('box'), clean = $('clean');
+  // Ukuran dan posisi sebagai rasio terhadap frame 1280x720.
+  const size = {w: 290 / 1280, h: 58 / 720};
+  const mark = {x: 948 / 1280, y: 34 / 720};
+  const start = {x: .36, y: .42};
+  let pos = {...start}, frame = 0, grab = null;
+
+  const clamp = (v, max) => Math.min(Math.max(v, 0), max);
+  function render() {
+    pos = {x: clamp(pos.x, 1 - size.w), y: clamp(pos.y, 1 - size.h)};
+    Object.assign(box.style, {left: pos.x * 100 + '%', top: pos.y * 100 + '%',
+      width: size.w * 100 + '%', height: size.h * 100 + '%'});
+    clean.style.clipPath = `inset(${pos.y * 100}% ${(1 - pos.x - size.w) * 100}% ${(1 - pos.y - size.h) * 100}% ${pos.x * 100}%)`;
+    const overlap = (a, b, len) => Math.max(0, len - Math.abs(a - b)) / len;
+    const pct = Math.round(overlap(pos.x, mark.x, size.w) * overlap(pos.y, mark.y, size.h) * 100);
+    $('fill').style.width = pct + '%';
+    $('pct').textContent = pct >= 95 ? '100%, bersih' : pct + '%';
+  }
+  const stop = () => cancelAnimationFrame(frame);
+
+  // Satu demonstrasi saat halaman dibuka: kotak bergerak ke watermark.
+  function demo() {
+    stop();
+    pos = {...start};
+    render();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let t0;
+    const step = now => {
+      t0 ??= now + 900;
+      const t = clamp((now - t0) / 1400, 1);
+      const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      pos = {x: start.x + (mark.x - start.x) * e, y: start.y + (mark.y - start.y) * e};
+      render();
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  }
+
+  box.addEventListener('pointerdown', e => {
+    stop();
+    box.setPointerCapture(e.pointerId);
+    const r = stage.getBoundingClientRect();
+    grab = {x: (e.clientX - r.left) / r.width - pos.x, y: (e.clientY - r.top) / r.height - pos.y};
+  });
+  box.addEventListener('pointermove', e => {
+    if (!grab) return;
+    const r = stage.getBoundingClientRect();
+    pos = {x: (e.clientX - r.left) / r.width - grab.x, y: (e.clientY - r.top) / r.height - grab.y};
+    render();
+  });
+  for (const type of ['pointerup', 'pointercancel']) box.addEventListener(type, () => grab = null);
+  box.addEventListener('keydown', e => {
+    const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
+    if (!d) return;
+    e.preventDefault();
+    stop();
+    const s = e.shiftKey ? .05 : .01;
+    pos = {x: pos.x + d[0] * s, y: pos.y + d[1] * s};
+    render();
+  });
+  $('reset').addEventListener('click', demo);
+  demo();
+})();
+</script>
+</body>
+</html>
