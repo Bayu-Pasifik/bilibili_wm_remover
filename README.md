@@ -1,6 +1,12 @@
 # Bilibili WM Remover
 
+<img src="docs/logo.png" width="96" alt="Logo">
+
 Aplikasi desktop Windows (Flutter) untuk menghilangkan watermark pada video hasil unduhan Bilibili. Area watermark ditambal memakai filter `delogo` dari ffmpeg.
+
+## Pasang
+
+Unduh `bilibili_wm_remover-setup.exe` dari [rilis terbaru](https://github.com/Bayu-Pasifik/bilibili_wm_remover/releases/latest). Dipasang untuk pengguna saat ini, tanpa admin. Installer belum ditandatangani, jadi Windows SmartScreen bisa muncul: klik **More info** lalu **Run anyway**. ffmpeg tidak disertakan.
 
 ## Syarat
 
