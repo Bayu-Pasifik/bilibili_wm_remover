@@ -32,6 +32,7 @@ Pemilik project, untuk mengolah video unduhan pribadi di PC Windows.
 | F12 | Unduh dan pasang update dari dalam aplikasi setelah pengguna setuju, lalu buka ulang | Wajib |
 | F13 | Seret file video ke jendela untuk menambah ke antrean | Sebaiknya |
 | F14 | Posisi kotak, kualitas, dan folder hasil diingat saat aplikasi dibuka lagi | Sebaiknya |
+| F15 | Simpan susunan kotak sebagai preset bernama, pakai dan hapus | Sebaiknya |
 
 ## 5. Kebutuhan non-fungsional
 

@@ -22,6 +22,8 @@ Build rilis: `flutter build windows`, hasilnya di `build\windows\x64\runner\Rele
 3. Geser slider waktu dan aktifkan **Pratinjau hasil** untuk memeriksa.
 4. **Proses**. Hasil tersimpan sebagai `<nama>_nowm.mp4`, file asli tidak diubah.
 
+Susunan kotak bisa disimpan lewat **Preset saya** untuk dipakai lagi.
+
 Posisi kotak, kualitas, dan folder hasil diingat saat aplikasi dibuka lagi. Posisi kotak berlaku untuk semua video dalam antrean dan mengikuti skala resolusi. Video dengan posisi watermark berbeda sebaiknya diproses terpisah.
 
 ## Batasan

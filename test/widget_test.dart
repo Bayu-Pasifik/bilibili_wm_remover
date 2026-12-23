@@ -92,6 +92,36 @@ void main() {
     expect(button.onPressed, isNull);
   });
 
+  testWidgets('simpan, pakai, dan hapus preset sendiri', (tester) async {
+    final controller = AppController()..jobs.add(readyJob('a.mp4'));
+    controller.selected = controller.jobs.first;
+    await tester.pumpWidget(WmRemoverApp(controller: controller));
+    controller.applyPreset(WmRegion.topLeft);
+    await tester.pump();
+
+    await tester.tap(find.text('Preset saya'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simpan kotak sekarang...'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'uploader X');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(controller.presets.single.name, 'uploader X');
+
+    controller.applyPreset(WmRegion.topRight);
+    await tester.tap(find.text('Preset saya'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('uploader X'));
+    await tester.pumpAndSettle();
+    expect(controller.regions.single, WmRegion.topLeft);
+
+    await tester.tap(find.text('Preset saya'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Hapus preset uploader X'));
+    await tester.pumpAndSettle();
+    expect(controller.presets, isEmpty);
+  });
+
   testWidgets('pengaturan mengubah kualitas', (tester) async {
     final controller = AppController();
     await tester.pumpWidget(WmRemoverApp(controller: controller));

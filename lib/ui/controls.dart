@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/wm_region.dart';
 import '../state/app_controller.dart';
+import 'preset_menu.dart';
 
 String formatTime(Duration d) {
   String two(int n) => n.toString().padLeft(2, '0');
@@ -64,6 +65,7 @@ class Controls extends StatelessWidget {
                   : null,
               child: const Text('Kiri atas'),
             ),
+            PresetMenu(controller: controller, enabled: editable),
             OutlinedButton.icon(
               onPressed: editable ? controller.addRegion : null,
               icon: const Icon(Icons.add_box_outlined),

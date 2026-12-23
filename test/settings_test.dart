@@ -43,6 +43,24 @@ void main() {
     expect((await open()).outputDir, isNull);
   });
 
+  test('preset bertahan, nama sama menimpa, bisa dihapus', () async {
+    final first = await open();
+    first
+      ..savePreset('a')
+      ..applyPreset(WmRegion.topLeft)
+      ..savePreset('a')
+      ..savePreset('b');
+
+    final second = await open();
+    expect([for (final item in second.presets) item.name], ['a', 'b']);
+    expect(
+      second.presets.first.regions.single.toJson(),
+      WmRegion.topLeft.toJson(),
+    );
+    second.deletePreset('a');
+    expect((await open()).presets.single.name, 'b');
+  });
+
   test('isi rusak atau di luar batas diabaikan', () async {
     file.writeAsStringSync(
       '{"crf": 99, "outputDir": "Z:/tidak/ada", "regions": [[2,0,1,1], "x"]}',

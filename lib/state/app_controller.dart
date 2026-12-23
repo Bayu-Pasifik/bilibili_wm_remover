@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import '../models/video_job.dart';
+import '../models/wm_preset.dart';
 import '../models/wm_region.dart';
 import '../services/ffmpeg_args.dart';
 import '../services/ffmpeg_locator.dart';
@@ -31,6 +32,7 @@ class AppController extends ChangeNotifier {
   /// Berlaku untuk semua video dalam antrean.
   final List<WmRegion> regions = [WmRegion.topRight];
   int activeRegion = 0;
+  final List<WmPreset> presets = [];
 
   Duration previewTime = Duration.zero;
   String? framePath;
@@ -83,6 +85,9 @@ class AppController extends ChangeNotifier {
           ..clear()
           ..addAll(saved);
       }
+    }
+    if (data['presets'] case final List list) {
+      presets.addAll([for (final item in list) ?WmPreset.fromJson(item)]);
     }
     _loaded = true;
   }
@@ -230,6 +235,35 @@ class AppController extends ChangeNotifier {
   void applyPreset(WmRegion preset) {
     if (busy) return;
     regions[activeRegion] = preset;
+    _regionsChanged();
+  }
+
+  /// Nama yang sama menimpa preset lama.
+  void savePreset(String name) {
+    final preset = WmPreset(name, List.of(regions));
+    final index = presets.indexWhere((item) => item.name == name);
+    index < 0 ? presets.add(preset) : presets[index] = preset;
+    _savePresets();
+  }
+
+  void deletePreset(String name) {
+    presets.removeWhere((item) => item.name == name);
+    _savePresets();
+  }
+
+  void _savePresets() {
+    _save({
+      'presets': [for (final item in presets) item.toJson()],
+    });
+    notifyListeners();
+  }
+
+  void applySaved(WmPreset preset) {
+    if (busy) return;
+    regions
+      ..clear()
+      ..addAll(preset.regions);
+    activeRegion = 0;
     _regionsChanged();
   }
 
