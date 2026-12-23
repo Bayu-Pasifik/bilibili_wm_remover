@@ -8,7 +8,7 @@ typedef PixelRect = ({int x, int y, int w, int h});
 class WmRegion {
   const WmRegion(this.x, this.y, this.w, this.h);
 
-  static const topRight = WmRegion(0.80, 0.03, 0.17, 0.08);
+  static const topRight = WmRegion(0.75, 0.025, 0.24, 0.08);
   static const topLeft = WmRegion(0.03, 0.03, 0.17, 0.08);
   static const minSize = 0.01;
 

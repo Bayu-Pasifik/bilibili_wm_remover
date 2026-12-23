@@ -69,7 +69,7 @@ ffmpeg -hide_banner -nostdin -y -i <input>
 
 - Disimpan sebagai rasio agar batch beda resolusi tetap pas.
 - Saat diubah ke piksel, kotak dijepit minimal 1 px dari tepi frame (`delogo` gagal jika menyentuh atau keluar tepi).
-- Preset kanan atas (awal, bisa digeser): `x=0.80, y=0.03, w=0.17, h=0.08`. Angka ini perkiraan dan akan dikalibrasi dengan video contoh.
+- Preset kanan atas (awal, bisa digeser): `x=0.75, y=0.025, w=0.24, h=0.08`. Dikalibrasi dengan video Bilibili 1280x720 (nama uploader + logo). Nama uploader yang lebih panjang perlu kotak lebih lebar.
 
 ## 6. Tampilan
 

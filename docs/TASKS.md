@@ -22,7 +22,7 @@ Acuan: [PRD.md](PRD.md), [DESIGN.md](DESIGN.md). Pengerjaan dimulai setelah doku
 - [x] T11. `flutter analyze` dan `flutter test` bersih
 - [x] T12. Uji end-to-end dengan video sintetis (termasuk nama file Mandarin dan spasi)
 - [x] T13. `flutter build windows`, uji aplikasi dengan integration test di Windows
-- [ ] T13b. Kalibrasi preset dengan video Bilibili asli (menunggu file contoh)
+- [x] T13b. Kalibrasi preset dengan video Bilibili asli (1280x720)
 - [x] T14. Perbarui README (cara pakai dan syarat ffmpeg)
 
 ## Definisi selesai
