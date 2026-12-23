@@ -39,3 +39,16 @@ flutter test integration_test -d windows
 ```
 
 Dokumen: [PRD](docs/PRD.md), [Design](docs/DESIGN.md), [Tasks](docs/TASKS.md).
+
+## Update dan rilis
+
+Aplikasi mengecek [GitHub Releases](https://github.com/Bayu-Pasifik/bilibili_wm_remover/releases) saat dibuka. Jika ada versi baru, klik **Perbarui**. Taruh aplikasi di folder yang bisa ditulis (bukan `Program Files`).
+
+Menerbitkan versi baru: naikkan `version` di `pubspec.yaml`, commit, lalu
+
+```
+git tag vX.Y.Z
+git push origin main vX.Y.Z
+```
+
+GitHub Actions membangun dan mengunggah paketnya.
