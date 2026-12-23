@@ -91,4 +91,18 @@ void main() {
     );
     expect(button.onPressed, isNull);
   });
+
+  testWidgets('pengaturan mengubah kualitas', (tester) async {
+    final controller = AppController();
+    await tester.pumpWidget(WmRemoverApp(controller: controller));
+    await tester.tap(find.byTooltip('Pengaturan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sama dengan folder video asli'), findsOneWidget);
+
+    await tester.tap(find.text('Seimbang (CRF 18)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hemat (CRF 23, file kecil)').last);
+    await tester.pumpAndSettle();
+    expect(controller.crf, 23);
+  });
 }

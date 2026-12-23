@@ -40,6 +40,7 @@ class AppController extends ChangeNotifier {
   CancelToken? _cancel;
 
   bool get hasFfmpeg => _service != null;
+  String? get ffmpegDirectory => _service?.tools.directory;
   bool get canStart => !busy && hasFfmpeg && jobs.any((job) => job.canProcess);
 
   @override

@@ -135,7 +135,5 @@ String _lastLines(String text, [int count = 3]) {
       .convert(text)
       .where((line) => line.trim().isNotEmpty)
       .toList();
-  return lines
-      .skip(lines.length > count ? lines.length - count : 0)
-      .join('\n');
+  return lines.skip(lines.length > count ? lines.length - count : 0).join('\n');
 }

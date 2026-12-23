@@ -74,8 +74,17 @@ void main() {
     // Titik tengah watermark (putih) kini sewarna latar.
     Future<int> red(String video) async {
       final run = await Process.run(tools.ffmpeg, [
-        '-loglevel', 'error', '-i', video, '-frames:v', '1',
-        '-vf', 'crop=2:2:284:18,format=rgb24', '-f', 'rawvideo', '-',
+        '-loglevel',
+        'error',
+        '-i',
+        video,
+        '-frames:v',
+        '1',
+        '-vf',
+        'crop=2:2:284:18,format=rgb24',
+        '-f',
+        'rawvideo',
+        '-',
       ], stdoutEncoding: null);
       return (run.stdout as List<int>).first;
     }

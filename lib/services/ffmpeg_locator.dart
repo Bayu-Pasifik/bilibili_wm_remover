@@ -22,18 +22,14 @@ class FfmpegLocator {
   final Map<String, String> environment;
 
   static File _defaultSettingsFile() {
-    final base =
-        Platform.environment['APPDATA'] ?? Directory.systemTemp.path;
+    final base = Platform.environment['APPDATA'] ?? Directory.systemTemp.path;
     return File(p.join(base, 'bilibili_wm_remover', 'settings.json'));
   }
 
   Future<FfmpegTools?> locate() async {
     final saved = await _savedDirectory();
     final path = environment['PATH'] ?? environment['Path'] ?? '';
-    final dirs = [
-      ?saved,
-      ...path.split(Platform.isWindows ? ';' : ':'),
-    ];
+    final dirs = [?saved, ...path.split(Platform.isWindows ? ';' : ':')];
     for (final dir in dirs) {
       if (dir.trim().isEmpty) continue;
       final tools = await inDirectory(dir.trim());

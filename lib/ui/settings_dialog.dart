@@ -1,0 +1,82 @@
+import 'package:file_picker/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../state/app_controller.dart';
+
+class SettingsDialog extends StatelessWidget {
+  const SettingsDialog({
+    super.key,
+    required this.controller,
+    required this.onChooseFfmpeg,
+  });
+
+  static const qualities = {
+    16: 'Tinggi (CRF 16, file besar)',
+    18: 'Seimbang (CRF 18)',
+    23: 'Hemat (CRF 23, file kecil)',
+  };
+
+  final AppController controller;
+  final Future<void> Function() onChooseFfmpeg;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Pengaturan'),
+      content: SizedBox(
+        width: 420,
+        child: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: const Text('Folder hasil'),
+                subtitle: Text(
+                  controller.outputDir ?? 'Sama dengan folder video asli',
+                ),
+                trailing: controller.outputDir == null
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.restart_alt),
+                        tooltip: 'Kembalikan ke folder asli',
+                        onPressed: () => controller.setOutputDir(null),
+                      ),
+                onTap: () async {
+                  final dir = await FilePicker.pickDirectory();
+                  if (dir != null) controller.setOutputDir(dir.toFilePath());
+                },
+              ),
+              ListTile(
+                title: const Text('Kualitas'),
+                subtitle: DropdownButton<int>(
+                  isExpanded: true,
+                  value: controller.crf,
+                  items: [
+                    for (final entry in qualities.entries)
+                      DropdownMenuItem(
+                        value: entry.key,
+                        child: Text(entry.value),
+                      ),
+                  ],
+                  onChanged: (value) => controller.setCrf(value!),
+                ),
+              ),
+              ListTile(
+                title: const Text('Lokasi ffmpeg'),
+                subtitle: Text(controller.ffmpegDirectory ?? 'Belum ditemukan'),
+                onTap: controller.busy ? null : onChooseFfmpeg,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Tutup'),
+        ),
+      ],
+    );
+  }
+}

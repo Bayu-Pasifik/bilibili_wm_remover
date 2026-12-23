@@ -8,10 +8,12 @@ void main() {
   });
 
   test('kotak dijepit 1 px dari tepi', () {
-    expect(
-      const WmRegion(0, 0, 1, 1).toPixels(100, 50),
-      (x: 1, y: 1, w: 98, h: 48),
-    );
+    expect(const WmRegion(0, 0, 1, 1).toPixels(100, 50), (
+      x: 1,
+      y: 1,
+      w: 98,
+      h: 48,
+    ));
     final r = const WmRegion(1, 1, 0.5, 0.5).toPixels(100, 50);
     expect(r.x + r.w, lessThanOrEqualTo(99));
     expect(r.y + r.h, lessThanOrEqualTo(49));

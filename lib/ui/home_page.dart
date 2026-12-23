@@ -5,6 +5,7 @@ import '../state/app_controller.dart';
 import 'controls.dart';
 import 'job_list.dart';
 import 'preview_canvas.dart';
+import 'settings_dialog.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, this.controller});
@@ -40,10 +41,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _chooseFfmpeg() async {
-    final dir = await FilePicker.getDirectoryPath(
+    final picked = await FilePicker.pickDirectory(
       dialogTitle: 'Folder berisi ffmpeg.exe dan ffprobe.exe',
     );
-    if (dir == null) return;
+    if (picked == null) return;
+    final dir = picked.toFilePath();
     final ok = await controller.useFfmpegDirectory(dir);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -57,7 +59,22 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Bilibili WM Remover')),
+      appBar: AppBar(
+        title: const Text('Bilibili WM Remover'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Pengaturan',
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => SettingsDialog(
+                controller: controller,
+                onChooseFfmpeg: _chooseFfmpeg,
+              ),
+            ),
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: controller,
         builder: (context, _) => Column(

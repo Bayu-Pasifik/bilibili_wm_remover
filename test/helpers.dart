@@ -17,12 +17,25 @@ Future<String> makeVideo(
 }) async {
   final path = p.join(dir, name);
   final result = await Process.run(tools.ffmpeg, [
-    '-loglevel', 'error', '-y',
-    '-f', 'lavfi', '-i', 'color=c=0x204060:s=320x240:r=25:d=$seconds',
-    '-f', 'lavfi', '-i', 'sine=frequency=440:duration=$seconds',
-    '-vf', 'drawbox=x=260:y=10:w=48:h=16:color=white:t=fill',
-    '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
-    '-c:a', audioCodec,
+    '-loglevel',
+    'error',
+    '-y',
+    '-f',
+    'lavfi',
+    '-i',
+    'color=c=0x204060:s=320x240:r=25:d=$seconds',
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=frequency=440:duration=$seconds',
+    '-vf',
+    'drawbox=x=260:y=10:w=48:h=16:color=white:t=fill',
+    '-c:v',
+    'libx264',
+    '-pix_fmt',
+    'yuv420p',
+    '-c:a',
+    audioCodec,
     path,
   ]);
   if (result.exitCode != 0) throw StateError('${result.stderr}');
