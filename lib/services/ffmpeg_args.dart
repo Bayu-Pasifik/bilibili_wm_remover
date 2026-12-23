@@ -1,0 +1,119 @@
+import 'dart:convert';
+
+import 'package:path/path.dart' as p;
+
+import '../models/video_info.dart';
+import '../models/wm_region.dart';
+
+String delogoFilter(List<WmRegion> regions, int width, int height) => regions
+    .map((region) {
+      final r = region.toPixels(width, height);
+      return 'delogo=x=${r.x}:y=${r.y}:w=${r.w}:h=${r.h}';
+    })
+    .join(',');
+
+List<String> probeArgs(String input) => [
+  '-v', 'error',
+  '-print_format', 'json',
+  '-show_streams', '-show_format',
+  input,
+];
+
+List<String> frameArgs({
+  required String input,
+  required Duration time,
+  required String output,
+  String? filter,
+}) => [
+  '-hide_banner', '-loglevel', 'error', '-nostdin', '-y',
+  '-ss', (time.inMilliseconds / 1000).toStringAsFixed(3),
+  '-i', input,
+  '-map', '0:V:0',
+  '-frames:v', '1',
+  if (filter != null) ...['-vf', filter],
+  output,
+];
+
+List<String> processArgs({
+  required String input,
+  required String output,
+  required String filter,
+  required VideoInfo info,
+  int crf = 18,
+  bool copyAudio = true,
+}) {
+  // yuv420p butuh dimensi genap.
+  final even = info.width.isEven && info.height.isEven;
+  return [
+    '-hide_banner', '-loglevel', 'error', '-nostdin', '-y',
+    '-i', input,
+    '-map', '0:V:0', '-map', '0:a?',
+    '-vf', filter,
+    '-c:v', 'libx264', '-crf', '$crf', '-preset', 'medium',
+    '-pix_fmt', even ? 'yuv420p' : 'yuv444p',
+    if (copyAudio) ...['-c:a', 'copy'] else ...['-c:a', 'aac', '-b:a', '192k'],
+    '-movflags', '+faststart',
+    '-progress', 'pipe:1', '-nostats',
+    output,
+  ];
+}
+
+VideoInfo parseProbe(String json) {
+  final data = jsonDecode(json) as Map<String, dynamic>;
+  final streams = (data['streams'] as List? ?? const [])
+      .cast<Map<String, dynamic>>();
+  final video = streams.where(
+    (s) =>
+        s['codec_type'] == 'video' &&
+        (s['disposition'] as Map?)?['attached_pic'] != 1,
+  );
+  if (video.isEmpty) {
+    throw const FormatException('File tidak memiliki stream video.');
+  }
+  final v = video.first;
+  var width = v['width'] as int;
+  var height = v['height'] as int;
+  var rotation = 0;
+  for (final side in (v['side_data_list'] as List? ?? const [])) {
+    final value = (side as Map)['rotation'];
+    if (value is num) rotation = value.toInt();
+  }
+  // ffmpeg memutar otomatis sebelum filter dijalankan.
+  if (rotation.abs() % 180 == 90) (width, height) = (height, width);
+
+  final seconds =
+      double.tryParse(
+        '${(data['format'] as Map?)?['duration'] ?? v['duration']}',
+      ) ??
+      0;
+  return VideoInfo(
+    width: width,
+    height: height,
+    duration: Duration(microseconds: (seconds * 1e6).round()),
+    hasAudio: streams.any((s) => s['codec_type'] == 'audio'),
+  );
+}
+
+/// Mengembalikan progress 0..1 dari satu baris keluaran `-progress`.
+double? parseProgress(String line, Duration total) {
+  const key = 'out_time_us=';
+  if (!line.startsWith(key) || total.inMicroseconds <= 0) return null;
+  final us = int.tryParse(line.substring(key.length).trim());
+  if (us == null) return null;
+  return (us / total.inMicroseconds).clamp(0.0, 1.0);
+}
+
+/// `<nama>_nowm.mp4`, diberi nomor jika sudah ada.
+String outputPathFor(
+  String input, {
+  String? outputDir,
+  required bool Function(String path) exists,
+}) {
+  final dir = outputDir ?? p.dirname(input);
+  final name = '${p.basenameWithoutExtension(input)}_nowm';
+  var candidate = p.join(dir, '$name.mp4');
+  for (var i = 2; exists(candidate); i++) {
+    candidate = p.join(dir, '$name ($i).mp4');
+  }
+  return candidate;
+}
