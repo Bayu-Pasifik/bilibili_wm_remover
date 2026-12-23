@@ -8,9 +8,36 @@ import '../models/wm_region.dart';
 String delogoFilter(List<WmRegion> regions, int width, int height) => regions
     .map((region) {
       final r = region.toPixels(width, height);
-      return 'delogo=x=${r.x}:y=${r.y}:w=${r.w}:h=${r.h}';
+      final box = 'delogo=x=${r.x}:y=${r.y}:w=${r.w}:h=${r.h}';
+      return region.isTimed ? "$box:enable='${_enable(region)}'" : box;
     })
     .join(',');
+
+/// Filter untuk satu frame pratinjau. Seek membuat waktu filter mulai dari 0,
+/// jadi kotak dipilih di sini, bukan lewat `enable`.
+String? previewFilter(
+  List<WmRegion> regions,
+  int width,
+  int height,
+  Duration time,
+) {
+  final active = [
+    for (final r in regions)
+      if (r.isActiveAt(time)) r.withRange(null, null),
+  ];
+  return active.isEmpty ? null : delogoFilter(active, width, height);
+}
+
+String _enable(WmRegion region) {
+  String seconds(Duration d) => (d.inMilliseconds / 1000).toStringAsFixed(3);
+  return switch ((region.start, region.end)) {
+    (final start?, final end?) =>
+      'between(t,${seconds(start)},${seconds(end)})',
+    (final start?, null) => 'gte(t,${seconds(start)})',
+    (null, final end?) => 'lte(t,${seconds(end)})',
+    _ => '1',
+  };
+}
 
 List<String> probeArgs(String input) => [
   '-v',

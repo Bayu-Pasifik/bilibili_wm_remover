@@ -62,9 +62,11 @@ class PreviewCanvas extends StatelessWidget {
 
   Widget _box(BuildContext context, int index, Size size) {
     final region = controller.regions[index];
-    final color = index == controller.activeRegion
-        ? Colors.amber
-        : Colors.white;
+    final base = index == controller.activeRegion ? Colors.amber : Colors.white;
+    // Pudar jika kotak tidak aktif pada waktu pratinjau.
+    final color = region.isActiveAt(controller.previewTime)
+        ? base
+        : base.withValues(alpha: 0.35);
     return Positioned(
       key: ValueKey('region-$index'),
       left: region.x * size.width,
@@ -88,7 +90,7 @@ class PreviewCanvas extends StatelessWidget {
                 cursor: SystemMouseCursors.move,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.15),
+                    color: color.withValues(alpha: color.a * 0.15),
                     border: Border.all(color: color, width: 2),
                   ),
                 ),

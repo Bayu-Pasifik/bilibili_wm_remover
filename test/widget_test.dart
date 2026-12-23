@@ -137,6 +137,20 @@ void main() {
     expect(opened, ['a_nowm.mp4']);
   });
 
+  testWidgets('menu waktu mengatur rentang kotak aktif', (tester) async {
+    final controller = AppController()..jobs.add(readyJob('a.mp4'));
+    controller.selected = controller.jobs.first;
+    controller.previewTime = const Duration(seconds: 5);
+    await tester.pumpWidget(WmRemoverApp(controller: controller));
+
+    await tester.tap(find.byTooltip('Waktu kotak aktif'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mulai di sini'));
+    await tester.pumpAndSettle();
+    expect(controller.regions.single.start, const Duration(seconds: 5));
+    expect(find.text(' 00:05 - akhir'), findsOneWidget);
+  });
+
   testWidgets('pengaturan mengubah kualitas', (tester) async {
     final controller = AppController();
     await tester.pumpWidget(WmRemoverApp(controller: controller));

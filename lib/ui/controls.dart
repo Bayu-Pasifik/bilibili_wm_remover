@@ -46,6 +46,7 @@ class Controls extends StatelessWidget {
               '${formatTime(controller.previewTime)} / '
               '${formatTime(duration ?? Duration.zero)}',
             ),
+            if (duration != null) _rangeMenu(editable),
           ],
         ),
         Wrap(
@@ -101,6 +102,46 @@ class Controls extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+
+  /// Menu di baris slider agar tidak mengurangi tinggi pratinjau.
+  Widget _rangeMenu(bool editable) {
+    final region = controller.regions[controller.activeRegion];
+    final range = region.isTimed
+        ? '${region.start == null ? 'awal' : formatTime(region.start!)} - '
+              '${region.end == null ? 'akhir' : formatTime(region.end!)}'
+        : null;
+    return PopupMenuButton<VoidCallback>(
+      enabled: editable,
+      tooltip: 'Waktu kotak aktif',
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: controller.markStart,
+          child: const Text('Mulai di sini'),
+        ),
+        PopupMenuItem(
+          value: controller.markEnd,
+          child: const Text('Akhiri di sini'),
+        ),
+        PopupMenuItem(
+          value: controller.clearRange,
+          enabled: region.isTimed,
+          child: const Text('Sepanjang video'),
+        ),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.timer_outlined),
+            if (range != null) Text(' $range'),
+            const Icon(Icons.arrow_drop_down),
+          ],
+        ),
+      ),
     );
   }
 }

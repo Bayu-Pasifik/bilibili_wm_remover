@@ -115,7 +115,9 @@ class AppController extends ChangeNotifier {
 
   /// Dipanggil setelah kotak selesai digeser, bukan di setiap gerakan.
   void saveRegions() => _save({
-    'regions': [for (final r in sharedRegions) r.toJson()],
+    'regions': [
+      for (final r in sharedRegions) r.withRange(null, null).toJson(),
+    ],
   });
 
   bool get hasOwnRegions => selected?.ownRegions != null;
@@ -215,8 +217,8 @@ class AppController extends ChangeNotifier {
         input: job.path,
         time: previewTime,
         output: output,
-        filter: showResult && regions.isNotEmpty
-            ? delogoFilter(regions, info.width, info.height)
+        filter: showResult
+            ? previewFilter(regions, info.width, info.height, previewTime)
             : null,
       );
       if (request != _frameRequest) return;
@@ -258,7 +260,31 @@ class AppController extends ChangeNotifier {
 
   void applyPreset(WmRegion preset) {
     if (busy) return;
-    regions[activeRegion] = preset;
+    final old = regions[activeRegion];
+    regions[activeRegion] = preset.withRange(old.start, old.end);
+    _regionsChanged();
+  }
+
+  /// Rentang waktu kotak aktif. Batas yang bertabrakan dilepas.
+  void markStart() {
+    final region = regions[activeRegion];
+    final end = region.end;
+    _setRange(previewTime, end != null && end <= previewTime ? null : end);
+  }
+
+  void markEnd() {
+    final start = regions[activeRegion].start;
+    _setRange(
+      start != null && start >= previewTime ? null : start,
+      previewTime,
+    );
+  }
+
+  void clearRange() => _setRange(null, null);
+
+  void _setRange(Duration? start, Duration? end) {
+    if (busy) return;
+    regions[activeRegion] = regions[activeRegion].withRange(start, end);
     _regionsChanged();
   }
 

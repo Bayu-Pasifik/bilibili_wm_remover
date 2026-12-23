@@ -24,6 +24,8 @@ Build rilis: `flutter build windows`, hasilnya di `build\windows\x64\runner\Rele
 
 Susunan kotak bisa disimpan lewat **Preset saya** untuk dipakai lagi.
 
+Jika watermark hanya muncul sebagian waktu, geser slider lalu pilih **Mulai di sini** dan **Akhiri di sini** pada menu ikon jam di samping slider. Rentang berlaku untuk kotak yang sedang aktif. Rentang pada kotak bersama tidak diingat setelah aplikasi ditutup.
+
 Posisi kotak, kualitas, dan folder hasil diingat saat aplikasi dibuka lagi. Posisi kotak berlaku untuk semua video dalam antrean dan mengikuti skala resolusi. Untuk video dengan posisi watermark berbeda, pilih videonya lalu aktifkan **Khusus video ini**.
 
 ## Batasan

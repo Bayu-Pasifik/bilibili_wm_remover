@@ -35,6 +35,7 @@ Pemilik project, untuk mengolah video unduhan pribadi di PC Windows.
 | F15 | Simpan susunan kotak sebagai preset bernama, pakai dan hapus | Sebaiknya |
 | F16 | Notifikasi Windows saat antrean selesai dan tombol buka folder hasil | Sebaiknya |
 | F17 | Kotak watermark khusus per video, menggantikan kotak bersama | Sebaiknya |
+| F18 | Rentang waktu per kotak: area hanya ditambal saat watermark muncul | Sebaiknya |
 
 ## 5. Kebutuhan non-fungsional
 
