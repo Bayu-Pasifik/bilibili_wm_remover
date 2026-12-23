@@ -30,6 +30,7 @@ Pemilik project, untuk mengolah video unduhan pribadi di PC Windows.
 | F10 | Deteksi ffmpeg otomatis, atau pilih lokasinya manual | Wajib |
 | F11 | Cek versi baru di GitHub Releases saat aplikasi dibuka dan lewat tombol di Pengaturan | Wajib |
 | F12 | Unduh dan pasang update dari dalam aplikasi setelah pengguna setuju, lalu buka ulang | Wajib |
+| F13 | Seret file video ke jendela untuk menambah ke antrean | Sebaiknya |
 
 ## 5. Kebutuhan non-fungsional
 

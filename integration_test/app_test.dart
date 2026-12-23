@@ -5,6 +5,7 @@ import 'package:bilibili_wm_remover/main.dart';
 import 'package:bilibili_wm_remover/models/video_job.dart';
 import 'package:bilibili_wm_remover/state/app_controller.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,7 +54,19 @@ void main() {
     );
 
     final video = await makeVideo(tools, temp.path, name: '视频 uji.mp4');
-    await controller.addFiles([video]);
+    // Meniru pesan yang dikirim plugin native saat file dijatuhkan.
+    Future<void> native(String method, Object? args) async {
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'desktop_drop',
+        const StandardMethodCodec().encodeMethodCall(MethodCall(method, args)),
+        (_) {},
+      );
+      await tester.pump();
+    }
+
+    final ratio = tester.view.devicePixelRatio;
+    await native('entered', [200.0 * ratio, 200.0 * ratio]);
+    await native('performOperation', [video, p.join(temp.path, 'x.txt')]);
     await waitFor(tester, () => controller.framePath != null);
     await shot(tester, '1-kotak');
 

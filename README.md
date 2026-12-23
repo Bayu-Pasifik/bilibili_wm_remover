@@ -17,7 +17,7 @@ Build rilis: `flutter build windows`, hasilnya di `build\windows\x64\runner\Rele
 
 ## Cara pakai
 
-1. **Tambah video** (bisa banyak sekaligus).
+1. **Tambah video** (bisa banyak sekaligus), atau seret file video ke jendela.
 2. Geser kotak ke atas watermark. Ubah ukurannya lewat pegangan di pojok kanan bawah.
 3. Geser slider waktu dan aktifkan **Pratinjau hasil** untuk memeriksa.
 4. **Proses**. Hasil tersimpan sebagai `<nama>_nowm.mp4`, file asli tidak diubah.
