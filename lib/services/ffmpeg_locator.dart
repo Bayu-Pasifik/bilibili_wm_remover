@@ -1,7 +1,8 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+
+import 'settings_store.dart';
 
 class FfmpegTools {
   const FfmpegTools(this.ffmpeg, this.ffprobe);
@@ -16,20 +17,18 @@ class FfmpegTools {
 class FfmpegLocator {
   FfmpegLocator({File? settingsFile, Map<String, String>? environment})
     : environment = environment ?? Platform.environment,
-      settingsFile = settingsFile ?? _defaultSettingsFile();
+      settings = SettingsStore(settingsFile ?? SettingsStore.defaultFile());
 
-  final File settingsFile;
+  final SettingsStore settings;
   final Map<String, String> environment;
 
-  static File _defaultSettingsFile() {
-    final base = Platform.environment['APPDATA'] ?? Directory.systemTemp.path;
-    return File(p.join(base, 'bilibili_wm_remover', 'settings.json'));
-  }
-
   Future<FfmpegTools?> locate() async {
-    final saved = await _savedDirectory();
+    final saved = settings.read()['ffmpegDir'];
     final path = environment['PATH'] ?? environment['Path'] ?? '';
-    final dirs = [?saved, ...path.split(Platform.isWindows ? ';' : ':')];
+    final dirs = [
+      if (saved is String) saved,
+      ...path.split(Platform.isWindows ? ';' : ':'),
+    ];
     for (final dir in dirs) {
       if (dir.trim().isEmpty) continue;
       final tools = await inDirectory(dir.trim());
@@ -55,17 +54,5 @@ class FfmpegLocator {
     return FfmpegTools(ffmpeg, ffprobe);
   }
 
-  Future<void> saveDirectory(String dir) async {
-    await settingsFile.parent.create(recursive: true);
-    await settingsFile.writeAsString(jsonEncode({'ffmpegDir': dir}));
-  }
-
-  Future<String?> _savedDirectory() async {
-    try {
-      final data = jsonDecode(await settingsFile.readAsString());
-      return (data as Map)['ffmpegDir'] as String?;
-    } catch (_) {
-      return null; // belum ada atau rusak: abaikan
-    }
-  }
+  void saveDirectory(String dir) => settings.update({'ffmpegDir': dir});
 }

@@ -11,6 +11,12 @@ import '../services/ffmpeg_locator.dart';
 import '../services/ffmpeg_service.dart';
 
 class AppController extends ChangeNotifier {
+  static const qualities = {
+    16: 'Tinggi (CRF 16, file besar)',
+    18: 'Seimbang (CRF 18)',
+    23: 'Hemat (CRF 23, file kecil)',
+  };
+
   AppController({FfmpegLocator? locator})
     : locator = locator ?? FfmpegLocator();
 
@@ -39,6 +45,9 @@ class AppController extends ChangeNotifier {
   bool busy = false;
   CancelToken? _cancel;
 
+  /// Baru menulis pengaturan setelah [init] membacanya.
+  bool _loaded = false;
+
   bool get hasFfmpeg => _service != null;
   String? get ffmpegDirectory => _service?.tools.directory;
   bool get canStart => !busy && hasFfmpeg && jobs.any((job) => job.canProcess);
@@ -50,6 +59,7 @@ class AppController extends ChangeNotifier {
 
   Future<void> init() async {
     initializing = true;
+    _restore();
     notifyListeners();
     final tools = await locator.locate();
     if (tools != null) _service = FfmpegService(tools);
@@ -57,12 +67,46 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _restore() {
+    final data = locator.settings.read();
+    if (data['crf'] case final int value when qualities.containsKey(value)) {
+      crf = value;
+    }
+    if (data['outputDir'] case final String dir
+        when Directory(dir).existsSync()) {
+      outputDir = dir;
+    }
+    if (data['regions'] case final List list) {
+      final saved = [for (final item in list) ?WmRegion.fromJson(item)];
+      if (saved.isNotEmpty) {
+        regions
+          ..clear()
+          ..addAll(saved);
+      }
+    }
+    _loaded = true;
+  }
+
+  void _save(Map<String, Object?> changes) {
+    if (!_loaded) return;
+    try {
+      locator.settings.update(changes);
+    } on FileSystemException catch (e) {
+      debugPrint('Gagal menyimpan pengaturan: $e');
+    }
+  }
+
+  /// Dipanggil setelah kotak selesai digeser, bukan di setiap gerakan.
+  void saveRegions() => _save({
+    'regions': [for (final r in regions) r.toJson()],
+  });
+
   /// `false` jika folder tidak berisi ffmpeg dan ffprobe.
   Future<bool> useFfmpegDirectory(String dir) async {
     final tools = await locator.inDirectory(dir);
     if (tools == null) return false;
     _service = FfmpegService(tools);
-    await locator.saveDirectory(dir);
+    locator.saveDirectory(dir);
     notifyListeners();
     return true;
   }
@@ -190,17 +234,20 @@ class AppController extends ChangeNotifier {
   }
 
   void _regionsChanged() {
+    saveRegions();
     if (showResult) unawaited(loadFrame());
     notifyListeners();
   }
 
   void setCrf(int value) {
     crf = value;
+    _save({'crf': value});
     notifyListeners();
   }
 
   void setOutputDir(String? dir) {
     outputDir = dir;
+    _save({'outputDir': dir});
     notifyListeners();
   }
 

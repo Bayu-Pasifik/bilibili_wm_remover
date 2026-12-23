@@ -76,6 +76,7 @@ class PreviewCanvas extends StatelessWidget {
           Positioned.fill(
             child: GestureDetector(
               onTapDown: (_) => controller.selectRegion(index),
+              onPanEnd: (_) => controller.saveRegions(),
               onPanUpdate: (details) => controller.setRegion(
                 index,
                 controller.regions[index].move(
@@ -101,6 +102,7 @@ class PreviewCanvas extends StatelessWidget {
             height: handleSize,
             child: GestureDetector(
               key: ValueKey('handle-$index'),
+              onPanEnd: (_) => controller.saveRegions(),
               onPanUpdate: (details) => controller.setRegion(
                 index,
                 controller.regions[index].resize(

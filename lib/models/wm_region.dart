@@ -17,6 +17,17 @@ class WmRegion {
   final double w;
   final double h;
 
+  /// `null` jika data bukan empat angka yang masuk akal.
+  static WmRegion? fromJson(Object? json) {
+    if (json is! List || json.length != 4) return null;
+    if (json.any((v) => v is! num || v < 0 || v > 1)) return null;
+    final [x, y, w, h] = [for (final v in json.cast<num>()) v.toDouble()];
+    if (w < minSize || h < minSize) return null;
+    return WmRegion(x, y, w, h);
+  }
+
+  List<double> toJson() => [x, y, w, h];
+
   WmRegion move(double dx, double dy) => WmRegion(
     (x + dx).clamp(0.0, 1.0 - w),
     (y + dy).clamp(0.0, 1.0 - h),

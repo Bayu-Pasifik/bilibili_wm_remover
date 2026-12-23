@@ -24,7 +24,7 @@ void main() {
       markTestSkipped('ffmpeg tidak terpasang');
       return;
     }
-    await locator(const {}).saveDirectory(found.directory);
+    locator(const {}).saveDirectory(found.directory);
     expect((await locator(const {}).locate())?.ffmpeg, found.ffmpeg);
   });
 }

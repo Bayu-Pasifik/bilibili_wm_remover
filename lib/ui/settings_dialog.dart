@@ -12,12 +12,6 @@ class SettingsDialog extends StatelessWidget {
     this.updater,
   });
 
-  static const qualities = {
-    16: 'Tinggi (CRF 16, file besar)',
-    18: 'Seimbang (CRF 18)',
-    23: 'Hemat (CRF 23, file kecil)',
-  };
-
   final AppController controller;
   final Future<void> Function() onChooseFfmpeg;
   final UpdateController? updater;
@@ -56,7 +50,7 @@ class SettingsDialog extends StatelessWidget {
                   isExpanded: true,
                   value: controller.crf,
                   items: [
-                    for (final entry in qualities.entries)
+                    for (final entry in AppController.qualities.entries)
                       DropdownMenuItem(
                         value: entry.key,
                         child: Text(entry.value),

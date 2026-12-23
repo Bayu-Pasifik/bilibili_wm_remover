@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:bilibili_wm_remover/main.dart';
 import 'package:bilibili_wm_remover/models/video_job.dart';
+import 'package:bilibili_wm_remover/services/ffmpeg_locator.dart';
 import 'package:bilibili_wm_remover/state/app_controller.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -44,7 +45,12 @@ void main() {
     final tools = await findTools();
     if (tools == null) return markTestSkipped('ffmpeg tidak terpasang');
     final temp = Directory.systemTemp.createTempSync('wm app 中文 ');
-    final controller = AppController();
+    // Jangan menyentuh pengaturan asli pengguna.
+    final controller = AppController(
+      locator: FfmpegLocator(
+        settingsFile: File(p.join(temp.path, 'settings.json')),
+      ),
+    );
     await controller.init();
     await tester.pumpWidget(
       RepaintBoundary(
