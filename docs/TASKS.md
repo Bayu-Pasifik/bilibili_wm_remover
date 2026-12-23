@@ -3,7 +3,7 @@
 Acuan: [PRD.md](PRD.md), [DESIGN.md](DESIGN.md). Pengerjaan dimulai setelah dokumen disetujui.
 
 ## Fase 1: Fondasi
-- [ ] T1. Tambah `file_picker`, ganti template counter dengan kerangka aplikasi
+- [x] T1. Tambah `file_picker`, ganti template counter dengan kerangka aplikasi
 - [ ] T2. Model `WmRegion` (rasio ke piksel, penjepitan) + unit test
 - [ ] T3. `ffmpeg_args` (argumen, nama output) + unit test
 
