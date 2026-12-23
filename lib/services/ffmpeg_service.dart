@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../models/video_encoder.dart';
 import '../models/video_info.dart';
 import '../models/wm_region.dart';
 import 'ffmpeg_args.dart';
@@ -36,6 +37,18 @@ class FfmpegService {
 
   final FfmpegTools tools;
 
+  /// CPU selalu ada; encoder GPU hanya jika uji encode berhasil.
+  Future<List<VideoEncoder>> availableEncoders() async {
+    final found = await Future.wait([
+      for (final encoder in VideoEncoder.values.skip(1))
+        Process.run(tools.ffmpeg, encoderTestArgs(encoder)).then(
+          (result) => result.exitCode == 0 ? encoder : null,
+          onError: (_) => null,
+        ),
+    ]);
+    return [VideoEncoder.cpu, ...found.nonNulls];
+  }
+
   Future<VideoInfo> probe(String input) async {
     final result = await Process.run(
       tools.ffprobe,
@@ -70,12 +83,14 @@ class FfmpegService {
   }
 
   /// Menulis ke `<output>.partial.mp4` lalu di-rename setelah sukses.
-  Future<void> process({
+  /// Mengembalikan encoder yang dipakai: CPU jika GPU gagal.
+  Future<VideoEncoder> process({
     required String input,
     required String output,
     required List<WmRegion> regions,
     required VideoInfo info,
     int crf = 18,
+    VideoEncoder encoder = VideoEncoder.cpu,
     void Function(double progress)? onProgress,
     CancelToken? cancel,
   }) async {
@@ -83,7 +98,10 @@ class FfmpegService {
     final partial = File('$output.partial.mp4');
     final filter = delogoFilter(regions, info.width, info.height);
 
-    Future<(int, String)> encode({required bool copyAudio}) async {
+    Future<(int, String)> encode(
+      VideoEncoder codec, {
+      required bool copyAudio,
+    }) async {
       if (token.isCancelled) throw const FfmpegCancelled();
       final process = await Process.start(
         tools.ffmpeg,
@@ -94,6 +112,7 @@ class FfmpegService {
           info: info,
           crf: crf,
           copyAudio: copyAudio,
+          encoder: codec,
         ),
       );
       token._process = process;
@@ -115,15 +134,29 @@ class FfmpegService {
     }
 
     try {
-      var (code, errors) = await encode(copyAudio: true);
-      // Codec audio tertentu tidak bisa masuk MP4: encode ulang ke AAC.
-      if (code != 0 && info.hasAudio && !token.isCancelled) {
-        (code, errors) = await encode(copyAudio: false);
+      // H.264 di GPU tidak mendukung dimensi ganjil.
+      var used = info.width.isEven && info.height.isEven
+          ? encoder
+          : VideoEncoder.cpu;
+      Future<(int, String)> attempt() async {
+        var result = await encode(used, copyAudio: true);
+        // Codec audio tertentu tidak bisa masuk MP4: encode ulang ke AAC.
+        if (result.$1 != 0 && info.hasAudio && !token.isCancelled) {
+          result = await encode(used, copyAudio: false);
+        }
+        return result;
+      }
+
+      var (code, errors) = await attempt();
+      if (code != 0 && used != VideoEncoder.cpu && !token.isCancelled) {
+        used = VideoEncoder.cpu;
+        (code, errors) = await attempt();
       }
       if (token.isCancelled) throw const FfmpegCancelled();
       if (code != 0) throw FfmpegException(_lastLines(errors));
       await partial.rename(output);
       onProgress?.call(1);
+      return used;
     } finally {
       if (await partial.exists()) await partial.delete();
     }

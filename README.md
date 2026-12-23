@@ -28,6 +28,10 @@ Jika watermark hanya muncul sebagian waktu, geser slider lalu pilih **Mulai di s
 
 Posisi kotak, kualitas, dan folder hasil diingat saat aplikasi dibuka lagi. Posisi kotak berlaku untuk semua video dalam antrean dan mengikuti skala resolusi. Untuk video dengan posisi watermark berbeda, pilih videonya lalu aktifkan **Khusus video ini**.
 
+## Encoder GPU
+
+Di **Pengaturan > Encoder** pilih GPU jika muncul. Jauh lebih cepat, tetapi file hasil biasanya lebih besar untuk kualitas yang setara. Jika GPU gagal, video diproses ulang dengan CPU. NVENC sudah diuji; Quick Sync dan AMF belum diuji di perangkat asli.
+
 ## Batasan
 
 - Area yang ditambal bisa terlihat buram, terutama pada latar yang ramai.

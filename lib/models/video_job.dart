@@ -16,5 +16,8 @@ class VideoJob {
   String? error;
   String? outputPath;
 
+  /// Encoder GPU gagal sehingga diproses dengan CPU.
+  bool usedCpuFallback = false;
+
   bool get canProcess => info != null && status != JobStatus.done;
 }

@@ -27,7 +27,9 @@ class JobList extends StatelessWidget {
         '${info!.width}x${info.height}'
             '${job.ownRegions == null ? '' : ' · kotak khusus'}',
       JobStatus.processing => 'Memproses ${(job.progress * 100).round()}%',
-      JobStatus.done => 'Selesai: ${p.basename(job.outputPath!)}',
+      JobStatus.done =>
+        'Selesai: ${p.basename(job.outputPath!)}'
+            '${job.usedCpuFallback ? ' (GPU gagal, pakai CPU)' : ''}',
       JobStatus.failed => job.error ?? 'Gagal',
       JobStatus.cancelled => 'Dibatalkan',
     };

@@ -36,6 +36,7 @@ Pemilik project, untuk mengolah video unduhan pribadi di PC Windows.
 | F16 | Notifikasi Windows saat antrean selesai dan tombol buka folder hasil | Sebaiknya |
 | F17 | Kotak watermark khusus per video, menggantikan kotak bersama | Sebaiknya |
 | F18 | Rentang waktu per kotak: area hanya ditambal saat watermark muncul | Sebaiknya |
+| F19 | Pilih encoder GPU (NVENC, Quick Sync, AMF) jika tersedia; gagal berarti diulang dengan CPU | Sebaiknya |
 
 ## 5. Kebutuhan non-fungsional
 

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
+import '../models/video_encoder.dart';
 import '../models/video_job.dart';
 import '../models/wm_preset.dart';
 import '../models/wm_region.dart';
@@ -56,6 +57,12 @@ class AppController extends ChangeNotifier {
 
   int crf = 18;
   String? outputDir;
+
+  /// Pilihan pengguna; dipakai hanya jika ada di [encoders].
+  VideoEncoder preferredEncoder = VideoEncoder.cpu;
+  List<VideoEncoder> encoders = [VideoEncoder.cpu];
+  VideoEncoder get encoder =>
+      encoders.contains(preferredEncoder) ? preferredEncoder : VideoEncoder.cpu;
   bool busy = false;
   CancelToken? _cancel;
 
@@ -79,6 +86,14 @@ class AppController extends ChangeNotifier {
     if (tools != null) _service = FfmpegService(tools);
     initializing = false;
     notifyListeners();
+    await _detectEncoders();
+  }
+
+  Future<void> _detectEncoders() async {
+    final service = _service;
+    if (service == null) return;
+    encoders = await service.availableEncoders();
+    notifyListeners();
   }
 
   void _restore() {
@@ -86,6 +101,8 @@ class AppController extends ChangeNotifier {
     if (data['crf'] case final int value when qualities.containsKey(value)) {
       crf = value;
     }
+    preferredEncoder =
+        VideoEncoder.values.asNameMap()[data['encoder']] ?? preferredEncoder;
     if (data['outputDir'] case final String dir
         when Directory(dir).existsSync()) {
       outputDir = dir;
@@ -138,6 +155,7 @@ class AppController extends ChangeNotifier {
     _service = FfmpegService(tools);
     locator.saveDirectory(dir);
     notifyListeners();
+    await _detectEncoders();
     return true;
   }
 
@@ -329,6 +347,12 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setEncoder(VideoEncoder value) {
+    preferredEncoder = value;
+    _save({'encoder': value.name});
+    notifyListeners();
+  }
+
   void setOutputDir(String? dir) {
     outputDir = dir;
     _save({'outputDir': dir});
@@ -358,12 +382,14 @@ class AppController extends ChangeNotifier {
           outputDir: outputDir,
           exists: (path) => File(path).existsSync(),
         );
-        await service.process(
+        final wanted = encoder;
+        final used = await service.process(
           input: job.path,
           output: output,
           regions: job.ownRegions ?? shared,
           info: job.info!,
           crf: crf,
+          encoder: wanted,
           cancel: token,
           onProgress: (value) {
             job.progress = value;
@@ -372,7 +398,8 @@ class AppController extends ChangeNotifier {
         );
         job
           ..status = JobStatus.done
-          ..outputPath = output;
+          ..outputPath = output
+          ..usedCpuFallback = used != wanted;
         done++;
         lastOutput = output;
       } on FfmpegCancelled {

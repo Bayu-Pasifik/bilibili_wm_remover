@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:path/path.dart' as p;
 
+import '../models/video_encoder.dart';
 import '../models/video_info.dart';
 import '../models/wm_region.dart';
 
@@ -72,6 +73,22 @@ List<String> frameArgs({
   output,
 ];
 
+/// Encode sangat singkat untuk memastikan GPU benar-benar bisa dipakai.
+List<String> encoderTestArgs(VideoEncoder encoder) => [
+  '-hide_banner',
+  '-loglevel',
+  'error',
+  '-nostdin',
+  '-f',
+  'lavfi',
+  '-i',
+  'color=s=320x240:d=0.2',
+  ...encoder.args(23),
+  '-f',
+  'null',
+  '-',
+];
+
 List<String> processArgs({
   required String input,
   required String output,
@@ -79,6 +96,7 @@ List<String> processArgs({
   required VideoInfo info,
   int crf = 18,
   bool copyAudio = true,
+  VideoEncoder encoder = VideoEncoder.cpu,
 }) {
   // yuv420p butuh dimensi genap.
   final even = info.width.isEven && info.height.isEven;
@@ -96,14 +114,13 @@ List<String> processArgs({
     '0:a?',
     '-vf',
     filter,
-    '-c:v',
-    'libx264',
-    '-crf',
-    '$crf',
-    '-preset',
-    'medium',
+    ...encoder.args(crf),
     '-pix_fmt',
-    even ? 'yuv420p' : 'yuv444p',
+    switch (encoder) {
+      VideoEncoder.cpu => even ? 'yuv420p' : 'yuv444p',
+      VideoEncoder.qsv => 'nv12',
+      _ => 'yuv420p',
+    },
     if (copyAudio) ...['-c:a', 'copy'] else ...['-c:a', 'aac', '-b:a', '192k'],
     '-movflags',
     '+faststart',
