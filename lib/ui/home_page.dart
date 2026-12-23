@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../state/app_controller.dart';
+import 'controls.dart';
 import 'job_list.dart';
 import 'preview_canvas.dart';
 
@@ -105,6 +106,8 @@ class _HomePageState extends State<HomePage> {
     child: Column(
       children: [
         Expanded(child: PreviewCanvas(controller: controller)),
+        const SizedBox(height: 8),
+        Controls(controller: controller),
       ],
     ),
   );

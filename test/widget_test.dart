@@ -1,6 +1,7 @@
 import 'package:bilibili_wm_remover/main.dart';
 import 'package:bilibili_wm_remover/models/video_info.dart';
 import 'package:bilibili_wm_remover/models/video_job.dart';
+import 'package:bilibili_wm_remover/models/wm_region.dart';
 import 'package:bilibili_wm_remover/state/app_controller.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,5 +64,31 @@ void main() {
     await tester.pump();
     expect(controller.regions.first.w, greaterThan(moved.w));
     expect(controller.regions.first.h, greaterThan(moved.h));
+  });
+
+  testWidgets('preset, tambah kotak, dan tombol proses', (tester) async {
+    final controller = AppController()..jobs.add(readyJob('a.mp4'));
+    controller.selected = controller.jobs.first;
+    await tester.pumpWidget(WmRemoverApp(controller: controller));
+
+    await tester.tap(find.text('Kiri atas'));
+    expect(controller.regions.single, WmRegion.topLeft);
+
+    await tester.tap(find.text('Kotak'));
+    await tester.pump();
+    expect(controller.regions, hasLength(2));
+    await tester.tap(find.text('Hapus kotak'));
+    await tester.pump();
+    expect(controller.regions, hasLength(1));
+
+    expect(find.text('00:00 / 04:00'), findsOneWidget);
+    // Tanpa ffmpeg tombol proses nonaktif.
+    final button = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Proses'),
+        matching: find.bySubtype<FilledButton>(),
+      ),
+    );
+    expect(button.onPressed, isNull);
   });
 }
