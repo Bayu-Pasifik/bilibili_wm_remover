@@ -9,7 +9,7 @@ Acuan: [PRD.md](PRD.md), [DESIGN.md](DESIGN.md). Pengerjaan dimulai setelah doku
 
 ## Fase 2: Layanan ffmpeg
 - [x] T4. `ffmpeg_locator` (path tersimpan, PATH, manual)
-- [ ] T5. Probe video dan ambil frame pratinjau
+- [x] T5. Probe video dan ambil frame pratinjau
 - [ ] T6. Proses video: progress, batal, file partial, fallback audio
 
 ## Fase 3: Antarmuka
