@@ -100,3 +100,29 @@ ffmpeg -hide_banner -nostdin -y -i <input>
 - Unit test: konversi dan penjepitan region, pembentukan argumen, parsing ffprobe dan progress, penamaan output.
 - Widget test: layar awal (menggantikan test counter bawaan).
 - Uji nyata: video sintetis dari ffmpeg, lalu video unduhan Bilibili milik pengguna.
+
+## 9. In-app update
+
+| Topik | Pilihan | Alasan |
+|-------|---------|--------|
+| Sumber | GitHub Releases repo ini (publik) | Gratis, tanpa server dan tanpa token |
+| Paket | Zip folder `Release` + checksum SHA-256 | Tidak butuh installer |
+| Penerbitan | GitHub Actions: push tag `vX.Y.Z` membangun dan mengunggah zip | Rilis konsisten, tidak manual |
+| Versi terpasang | `package_info_plus` | Diambil dari `version` di `pubspec.yaml` |
+
+Alur:
+
+1. Saat dibuka, aplikasi membaca `releases/latest`. Jika gagal (offline), diam saja.
+2. Jika versi rilis lebih baru, tampilkan banner berisi versi, catatan rilis, dan tombol **Perbarui**. Tidak pernah memasang tanpa persetujuan.
+3. Unduh zip ke folder temp dengan progress bar, lalu cocokkan SHA-256. Jika tidak cocok, file dibuang.
+4. Ekstrak, jalankan skrip PowerShell pembantu, lalu tutup aplikasi.
+5. Skrip menunggu proses berhenti, menyalin file baru (versi lama dicadangkan dan dikembalikan jika gagal), lalu membuka aplikasi lagi.
+
+Batasan:
+
+- Tombol Perbarui nonaktif selama video sedang diproses.
+- Folder aplikasi harus bisa ditulis (jangan di `Program Files`). Jika tidak, arahkan ke halaman rilis.
+- Checksum menjaga dari unduhan rusak, bukan dari akun GitHub yang diambil alih. Paket belum ditandatangani.
+- Aplikasi yang sudah terpasang sebelum fitur ini harus diganti manual satu kali.
+
+Struktur tambahan: `services/update_service.dart`, `services/update_installer.dart`, `ui/update_banner.dart`, `.github/workflows/release.yml`.

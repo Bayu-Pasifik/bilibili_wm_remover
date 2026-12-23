@@ -28,10 +28,12 @@ Pemilik project, untuk mengolah video unduhan pribadi di PC Windows.
 | F8 | Hasil disimpan sebagai `<nama>_nowm.mp4`; file asli tidak diubah atau ditimpa | Wajib |
 | F9 | Pilih folder output dan kualitas (CRF) | Sebaiknya |
 | F10 | Deteksi ffmpeg otomatis, atau pilih lokasinya manual | Wajib |
+| F11 | Cek versi baru di GitHub Releases saat aplikasi dibuka dan lewat tombol di Pengaturan | Wajib |
+| F12 | Unduh dan pasang update dari dalam aplikasi setelah pengguna setuju, lalu buka ulang | Wajib |
 
 ## 5. Kebutuhan non-fungsional
 
-- Berjalan offline, tidak ada data yang dikirim keluar.
+- Pemrosesan video berjalan offline. Satu-satunya akses jaringan adalah cek dan unduh update dari GitHub; video dan nama file tidak dikirim keluar.
 - Audio disalin tanpa re-encode.
 - UI tetap responsif selama pemrosesan.
 - Nama file berkarakter Mandarin, spasi, dan simbol harus berfungsi.

@@ -25,5 +25,13 @@ Acuan: [PRD.md](PRD.md), [DESIGN.md](DESIGN.md). Pengerjaan dimulai setelah doku
 - [x] T13b. Kalibrasi preset dengan video Bilibili asli (1280x720)
 - [x] T14. Perbarui README (cara pakai dan syarat ffmpeg)
 
+## Fase 5: In-app update
+- [ ] T15. Cek versi terbaru (parsing rilis, perbandingan versi) + unit test
+- [ ] T16. Unduh dengan progress dan verifikasi SHA-256
+- [ ] T17. Pemasang: skrip pembantu, cadangan, buka ulang + uji di folder sementara
+- [ ] T18. Banner update dan tombol cek di Pengaturan
+- [ ] T19. Workflow GitHub Actions untuk rilis
+- [ ] T20. Rilis v1.0.0 dan v1.0.1, uji update dari aplikasi terpasang
+
 ## Definisi selesai
 Semua kriteria sukses di PRD bagian 8 terpenuhi.
