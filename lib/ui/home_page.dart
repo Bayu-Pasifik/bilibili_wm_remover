@@ -1,10 +1,101 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+import '../state/app_controller.dart';
+import 'job_list.dart';
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key, this.controller});
+
+  /// Untuk pengujian; jika null dibuat dan diinisialisasi di sini.
+  final AppController? controller;
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  late final AppController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = widget.controller ?? (AppController()..init());
+  }
+
+  @override
+  void dispose() {
+    if (widget.controller == null) controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addFiles() async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['mp4', 'mkv', 'flv', 'mov', 'webm'],
+    );
+    await controller.addFiles([for (final file in files) ?file.path]);
+  }
+
+  Future<void> _chooseFfmpeg() async {
+    final dir = await FilePicker.getDirectoryPath(
+      dialogTitle: 'Folder berisi ffmpeg.exe dan ffprobe.exe',
+    );
+    if (dir == null) return;
+    final ok = await controller.useFfmpegDirectory(dir);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ffmpeg/ffprobe tidak ditemukan di folder itu.'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBar(title: const Text('Bilibili WM Remover')));
+    return Scaffold(
+      appBar: AppBar(title: const Text('Bilibili WM Remover')),
+      body: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => Column(
+          children: [
+            if (!controller.hasFfmpeg && !controller.initializing)
+              MaterialBanner(
+                content: const Text('ffmpeg belum ditemukan.'),
+                actions: [
+                  TextButton(
+                    onPressed: _chooseFfmpeg,
+                    child: const Text('Pilih folder ffmpeg'),
+                  ),
+                ],
+              ),
+            Expanded(
+              child: Row(
+                children: [
+                  SizedBox(width: 280, child: _sidebar()),
+                  const VerticalDivider(width: 1),
+                  const Expanded(child: SizedBox.shrink()),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
+
+  Widget _sidebar() => Column(
+    children: [
+      Padding(
+        padding: const EdgeInsets.all(12),
+        child: FilledButton.icon(
+          onPressed: controller.hasFfmpeg ? _addFiles : null,
+          icon: const Icon(Icons.add),
+          label: const Text('Tambah video'),
+        ),
+      ),
+      Expanded(child: JobList(controller: controller)),
+    ],
+  );
 }

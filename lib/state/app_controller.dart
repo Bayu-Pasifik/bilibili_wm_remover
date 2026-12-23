@@ -1,0 +1,269 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+
+import '../models/video_job.dart';
+import '../models/wm_region.dart';
+import '../services/ffmpeg_args.dart';
+import '../services/ffmpeg_locator.dart';
+import '../services/ffmpeg_service.dart';
+
+class AppController extends ChangeNotifier {
+  AppController({FfmpegLocator? locator})
+    : locator = locator ?? FfmpegLocator();
+
+  final FfmpegLocator locator;
+  FfmpegService? _service;
+  bool initializing = false;
+  bool _disposed = false;
+
+  final List<VideoJob> jobs = [];
+  VideoJob? selected;
+
+  /// Berlaku untuk semua video dalam antrean.
+  final List<WmRegion> regions = [WmRegion.topRight];
+  int activeRegion = 0;
+
+  Duration previewTime = Duration.zero;
+  String? framePath;
+  String? frameError;
+  bool loadingFrame = false;
+  bool showResult = false;
+  int _frameRequest = 0;
+  Directory? _temp;
+
+  int crf = 18;
+  String? outputDir;
+  bool busy = false;
+  CancelToken? _cancel;
+
+  bool get hasFfmpeg => _service != null;
+  bool get canStart => !busy && hasFfmpeg && jobs.any((job) => job.canProcess);
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  Future<void> init() async {
+    initializing = true;
+    notifyListeners();
+    final tools = await locator.locate();
+    if (tools != null) _service = FfmpegService(tools);
+    initializing = false;
+    notifyListeners();
+  }
+
+  /// `false` jika folder tidak berisi ffmpeg dan ffprobe.
+  Future<bool> useFfmpegDirectory(String dir) async {
+    final tools = await locator.inDirectory(dir);
+    if (tools == null) return false;
+    _service = FfmpegService(tools);
+    await locator.saveDirectory(dir);
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> addFiles(List<String> paths) async {
+    final service = _service;
+    if (service == null) return;
+    final added = <VideoJob>[];
+    for (final path in paths) {
+      if (jobs.any((job) => p.equals(job.path, path))) continue;
+      final job = VideoJob(path);
+      jobs.add(job);
+      added.add(job);
+    }
+    notifyListeners();
+    for (final job in added) {
+      try {
+        job.info = await service.probe(job.path);
+        job.status = JobStatus.ready;
+      } catch (e) {
+        job.status = JobStatus.failed;
+        job.error = '$e';
+      }
+      notifyListeners();
+      if (selected == null && job.info != null) await select(job);
+    }
+  }
+
+  Future<void> remove(VideoJob job) async {
+    if (busy) return;
+    jobs.remove(job);
+    if (selected == job) {
+      selected = null;
+      framePath = null;
+      final next = jobs.where((j) => j.info != null).firstOrNull;
+      if (next != null) return select(next);
+    }
+    notifyListeners();
+  }
+
+  Future<void> select(VideoJob job) {
+    selected = job;
+    framePath = null;
+    showResult = false;
+    final duration = job.info?.duration ?? Duration.zero;
+    previewTime = duration * 0.1;
+    notifyListeners();
+    return loadFrame();
+  }
+
+  void setPreviewTime(Duration time) {
+    previewTime = time;
+    notifyListeners();
+  }
+
+  Future<void> setShowResult(bool value) {
+    showResult = value;
+    notifyListeners();
+    return loadFrame();
+  }
+
+  /// Hanya permintaan terakhir yang dipakai, agar slider cepat tetap benar.
+  Future<void> loadFrame() async {
+    final service = _service;
+    final job = selected;
+    final info = job?.info;
+    if (service == null || job == null || info == null) return;
+
+    final request = ++_frameRequest;
+    loadingFrame = true;
+    frameError = null;
+    notifyListeners();
+    try {
+      final temp = _temp ??= await Directory.systemTemp.createTemp('wm_frame');
+      final output = p.join(temp.path, 'frame_$request.png');
+      await service.extractFrame(
+        input: job.path,
+        time: previewTime,
+        output: output,
+        filter: showResult && regions.isNotEmpty
+            ? delogoFilter(regions, info.width, info.height)
+            : null,
+      );
+      if (request != _frameRequest) return;
+      framePath = output;
+    } catch (e) {
+      if (request != _frameRequest) return;
+      framePath = null;
+      frameError = '$e';
+    }
+    loadingFrame = false;
+    notifyListeners();
+  }
+
+  void selectRegion(int index) {
+    activeRegion = index;
+    notifyListeners();
+  }
+
+  void setRegion(int index, WmRegion region) {
+    if (busy) return;
+    regions[index] = region;
+    activeRegion = index;
+    notifyListeners();
+  }
+
+  void addRegion() {
+    if (busy) return;
+    regions.add(const WmRegion(0.4, 0.45, 0.2, 0.1));
+    activeRegion = regions.length - 1;
+    _regionsChanged();
+  }
+
+  void removeActiveRegion() {
+    if (busy || regions.length <= 1) return;
+    regions.removeAt(activeRegion);
+    activeRegion = 0;
+    _regionsChanged();
+  }
+
+  void applyPreset(WmRegion preset) {
+    if (busy) return;
+    regions[activeRegion] = preset;
+    _regionsChanged();
+  }
+
+  void _regionsChanged() {
+    if (showResult) unawaited(loadFrame());
+    notifyListeners();
+  }
+
+  void setCrf(int value) {
+    crf = value;
+    notifyListeners();
+  }
+
+  void setOutputDir(String? dir) {
+    outputDir = dir;
+    notifyListeners();
+  }
+
+  Future<void> start() async {
+    final service = _service;
+    if (service == null || !canStart || regions.isEmpty) return;
+    busy = true;
+    final token = _cancel = CancelToken();
+    final snapshot = List<WmRegion>.of(regions);
+
+    for (final job in jobs.where((job) => job.canProcess).toList()) {
+      if (token.isCancelled) break;
+      job
+        ..status = JobStatus.processing
+        ..progress = 0
+        ..error = null;
+      notifyListeners();
+      try {
+        final output = outputPathFor(
+          job.path,
+          outputDir: outputDir,
+          exists: (path) => File(path).existsSync(),
+        );
+        await service.process(
+          input: job.path,
+          output: output,
+          regions: snapshot,
+          info: job.info!,
+          crf: crf,
+          cancel: token,
+          onProgress: (value) {
+            job.progress = value;
+            notifyListeners();
+          },
+        );
+        job
+          ..status = JobStatus.done
+          ..outputPath = output;
+      } on FfmpegCancelled {
+        job.status = JobStatus.cancelled;
+      } catch (e) {
+        job
+          ..status = JobStatus.failed
+          ..error = '$e';
+      }
+      notifyListeners();
+    }
+
+    busy = false;
+    _cancel = null;
+    notifyListeners();
+  }
+
+  void cancel() => _cancel?.cancel();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    cancel();
+    try {
+      _temp?.deleteSync(recursive: true);
+    } on FileSystemException {
+      // Folder temp yang masih terkunci dibiarkan untuk dibersihkan OS.
+    }
+    super.dispose();
+  }
+}
