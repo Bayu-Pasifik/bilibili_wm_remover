@@ -27,7 +27,7 @@ Acuan: [PRD.md](PRD.md), [DESIGN.md](DESIGN.md). Pengerjaan dimulai setelah doku
 
 ## Fase 5: In-app update
 - [x] T15. Cek versi terbaru (parsing rilis, perbandingan versi) + unit test
-- [ ] T16. Unduh dengan progress dan verifikasi SHA-256
+- [x] T16. Unduh dengan progress dan verifikasi SHA-256
 - [ ] T17. Pemasang: skrip pembantu, cadangan, buka ulang + uji di folder sementara
 - [ ] T18. Banner update dan tombol cek di Pengaturan
 - [ ] T19. Workflow GitHub Actions untuk rilis
