@@ -2,6 +2,7 @@ import 'package:bilibili_wm_remover/main.dart';
 import 'package:bilibili_wm_remover/models/video_info.dart';
 import 'package:bilibili_wm_remover/models/video_job.dart';
 import 'package:bilibili_wm_remover/state/app_controller.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,5 +37,31 @@ void main() {
     expect(find.text('1920x1080'), findsOneWidget);
     expect(find.text('Memproses 45%'), findsOneWidget);
     expect(find.text('rusak'), findsOneWidget);
+  });
+
+  testWidgets('kotak bisa digeser dan diubah ukurannya', (tester) async {
+    final controller = AppController()..jobs.add(readyJob('a.mp4'));
+    controller.selected = controller.jobs.first;
+    await tester.pumpWidget(WmRemoverApp(controller: controller));
+
+    final before = controller.regions.first;
+    await tester.drag(
+      find.byKey(const ValueKey('region-0')),
+      const Offset(-60, 30),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pump();
+    final moved = controller.regions.first;
+    expect(moved.x, lessThan(before.x));
+    expect(moved.y, greaterThan(before.y));
+
+    await tester.drag(
+      find.byKey(const ValueKey('handle-0')),
+      const Offset(20, 20),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pump();
+    expect(controller.regions.first.w, greaterThan(moved.w));
+    expect(controller.regions.first.h, greaterThan(moved.h));
   });
 }

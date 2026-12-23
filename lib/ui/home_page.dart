@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../state/app_controller.dart';
 import 'job_list.dart';
+import 'preview_canvas.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, this.controller});
@@ -75,7 +76,7 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   SizedBox(width: 280, child: _sidebar()),
                   const VerticalDivider(width: 1),
-                  const Expanded(child: SizedBox.shrink()),
+                  Expanded(child: _workspace()),
                 ],
               ),
             ),
@@ -97,5 +98,14 @@ class _HomePageState extends State<HomePage> {
       ),
       Expanded(child: JobList(controller: controller)),
     ],
+  );
+
+  Widget _workspace() => Padding(
+    padding: const EdgeInsets.all(12),
+    child: Column(
+      children: [
+        Expanded(child: PreviewCanvas(controller: controller)),
+      ],
+    ),
   );
 }

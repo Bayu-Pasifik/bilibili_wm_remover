@@ -14,7 +14,7 @@ Acuan: [PRD.md](PRD.md), [DESIGN.md](DESIGN.md). Pengerjaan dimulai setelah doku
 
 ## Fase 3: Antarmuka
 - [x] T7. Daftar file dan status antrean
-- [ ] T8. Kanvas pratinjau dengan kotak yang bisa digeser dan diubah ukurannya
+- [x] T8. Kanvas pratinjau dengan kotak yang bisa digeser dan diubah ukurannya
 - [ ] T9. Preset, slider waktu, pratinjau hasil
 - [ ] T10. Folder output, kualitas CRF, pesan error
 
