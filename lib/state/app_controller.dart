@@ -49,6 +49,9 @@ class AppController extends ChangeNotifier {
 
   Duration previewTime = Duration.zero;
   String? framePath;
+
+  /// Frame yang sama setelah watermark dihapus, saat [showResult].
+  String? resultPath;
   String? frameError;
   bool loadingFrame = false;
   bool showResult = false;
@@ -189,6 +192,7 @@ class AppController extends ChangeNotifier {
     if (selected == job) {
       selected = null;
       framePath = null;
+      resultPath = null;
       final next = jobs.where((j) => j.info != null).firstOrNull;
       if (next != null) return select(next);
     }
@@ -199,6 +203,7 @@ class AppController extends ChangeNotifier {
     selected = job;
     activeRegion = 0;
     framePath = null;
+    resultPath = null;
     showResult = false;
     final duration = job.info?.duration ?? Duration.zero;
     previewTime = duration * 0.1;
@@ -230,20 +235,39 @@ class AppController extends ChangeNotifier {
     notifyListeners();
     try {
       final temp = _temp ??= await Directory.systemTemp.createTemp('wm_frame');
-      final output = p.join(temp.path, 'frame_$request.png');
+      final original = p.join(temp.path, 'frame_$request.png');
       await service.extractFrame(
         input: job.path,
         time: previewTime,
-        output: output,
-        filter: showResult
-            ? previewFilter(regions, info.width, info.height, previewTime)
-            : null,
+        output: original,
       );
+      String? result;
+      if (showResult) {
+        final filter = previewFilter(
+          regions,
+          info.width,
+          info.height,
+          previewTime,
+        );
+        // Tanpa kotak aktif pada waktu ini, hasilnya sama dengan aslinya.
+        result = original;
+        if (filter != null) {
+          result = p.join(temp.path, 'result_$request.png');
+          await service.extractFrame(
+            input: job.path,
+            time: previewTime,
+            output: result,
+            filter: filter,
+          );
+        }
+      }
       if (request != _frameRequest) return;
-      framePath = output;
+      framePath = original;
+      resultPath = result;
     } catch (e) {
       if (request != _frameRequest) return;
       framePath = null;
+      resultPath = null;
       frameError = '$e';
     }
     loadingFrame = false;

@@ -78,7 +78,14 @@ void main() {
 
     await tester.tap(find.text('Pratinjau hasil'));
     await waitFor(tester, () => !controller.loadingFrame);
+    expect(controller.resultPath, isNotNull);
     await shot(tester, '2-pratinjau');
+
+    await tester.tap(find.byTooltip('Perbesar kotak aktif'));
+    await tester.pump();
+    await shot(tester, '2b-perbesar');
+    await tester.tap(find.byTooltip('Tampilkan seluruh frame'));
+    await tester.pump();
 
     await tester.tap(find.text('Proses'));
     await waitFor(
