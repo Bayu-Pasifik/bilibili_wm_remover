@@ -16,7 +16,10 @@ void main() {
   test('batch 3 file, file rusak tidak menghentikan antrean', () async {
     final tools = await findTools();
     if (tools == null) return markTestSkipped('ffmpeg tidak terpasang');
+    final finished = <(int, int, String?)>[];
     final controller = AppController(
+      onBatchFinished: (done, failed, last) =>
+          finished.add((done, failed, last)),
       locator: FfmpegLocator(
         settingsFile: File(p.join(temp.path, 'settings.json')),
       ),
@@ -42,6 +45,7 @@ void main() {
       expect(File(job.outputPath!).existsSync(), isTrue);
     }
     expect(controller.busy, isFalse);
+    expect(finished, [(3, 0, controller.jobs.last.outputPath)]);
     expect(controller.canStart, isFalse);
   });
 }

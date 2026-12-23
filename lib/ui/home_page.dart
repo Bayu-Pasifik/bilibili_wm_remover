@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/video_files.dart';
+import '../services/desktop_actions.dart';
 import '../state/app_controller.dart';
 import '../state/update_controller.dart';
 import 'controls.dart';
@@ -30,7 +31,9 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    controller = widget.controller ?? (AppController()..init());
+    controller =
+        widget.controller ??
+        (AppController(onBatchFinished: _notifyFinished)..init());
     // Cek otomatis hanya pada aplikasi sungguhan, bukan saat pengujian.
     updater =
         widget.updater ??
@@ -41,6 +44,16 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     if (widget.controller == null) controller.dispose();
     super.dispose();
+  }
+
+  void _notifyFinished(int done, int failed, String? lastOutput) {
+    showNotification(
+      'Pemrosesan selesai',
+      batchSummary(done, failed),
+      onClick: lastOutput == null
+          ? null
+          : () => controller.revealFile(lastOutput),
+    );
   }
 
   Future<void> _addFiles() async {

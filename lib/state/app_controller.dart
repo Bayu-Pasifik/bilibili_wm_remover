@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import '../models/video_job.dart';
 import '../models/wm_preset.dart';
 import '../models/wm_region.dart';
+import '../services/desktop_actions.dart';
 import '../services/ffmpeg_args.dart';
 import '../services/ffmpeg_locator.dart';
 import '../services/ffmpeg_service.dart';
@@ -18,8 +19,16 @@ class AppController extends ChangeNotifier {
     23: 'Hemat (CRF 23, file kecil)',
   };
 
-  AppController({FfmpegLocator? locator})
-    : locator = locator ?? FfmpegLocator();
+  AppController({
+    FfmpegLocator? locator,
+    this.onBatchFinished,
+    this.revealFile = showInExplorer,
+  }) : locator = locator ?? FfmpegLocator();
+
+  /// Dipanggil setelah antrean selesai, tidak saat dibatalkan.
+  final void Function(int done, int failed, String? lastOutput)?
+  onBatchFinished;
+  final Future<void> Function(String path) revealFile;
 
   final FfmpegLocator locator;
   FfmpegService? _service;
@@ -291,6 +300,9 @@ class AppController extends ChangeNotifier {
     busy = true;
     final token = _cancel = CancelToken();
     final snapshot = List<WmRegion>.of(regions);
+    var done = 0;
+    var failed = 0;
+    String? lastOutput;
 
     for (final job in jobs.where((job) => job.canProcess).toList()) {
       if (token.isCancelled) break;
@@ -320,12 +332,15 @@ class AppController extends ChangeNotifier {
         job
           ..status = JobStatus.done
           ..outputPath = output;
+        done++;
+        lastOutput = output;
       } on FfmpegCancelled {
         job.status = JobStatus.cancelled;
       } catch (e) {
         job
           ..status = JobStatus.failed
           ..error = '$e';
+        failed++;
       }
       notifyListeners();
     }
@@ -333,6 +348,9 @@ class AppController extends ChangeNotifier {
     busy = false;
     _cancel = null;
     notifyListeners();
+    if (!_disposed && !token.isCancelled) {
+      onBatchFinished?.call(done, failed, lastOutput);
+    }
   }
 
   void cancel() => _cancel?.cancel();

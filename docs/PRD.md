@@ -33,6 +33,7 @@ Pemilik project, untuk mengolah video unduhan pribadi di PC Windows.
 | F13 | Seret file video ke jendela untuk menambah ke antrean | Sebaiknya |
 | F14 | Posisi kotak, kualitas, dan folder hasil diingat saat aplikasi dibuka lagi | Sebaiknya |
 | F15 | Simpan susunan kotak sebagai preset bernama, pakai dan hapus | Sebaiknya |
+| F16 | Notifikasi Windows saat antrean selesai dan tombol buka folder hasil | Sebaiknya |
 
 ## 5. Kebutuhan non-fungsional
 

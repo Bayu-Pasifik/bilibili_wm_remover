@@ -52,13 +52,23 @@ class JobList extends StatelessWidget {
             LinearProgressIndicator(value: job.progress),
         ],
       ),
-      trailing: controller.busy
-          ? null
-          : IconButton(
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (job.status == JobStatus.done)
+            IconButton(
+              icon: const Icon(Icons.folder_open),
+              tooltip: 'Buka folder',
+              onPressed: () => controller.revealFile(job.outputPath!),
+            ),
+          if (!controller.busy)
+            IconButton(
               icon: const Icon(Icons.close),
               tooltip: 'Hapus dari daftar',
               onPressed: () => controller.remove(job),
             ),
+        ],
+      ),
     );
   }
 }

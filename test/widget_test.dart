@@ -122,6 +122,21 @@ void main() {
     expect(controller.presets, isEmpty);
   });
 
+  testWidgets('video selesai punya tombol buka folder', (tester) async {
+    final opened = <String>[];
+    final controller =
+        AppController(revealFile: (path) async => opened.add(path))
+          ..jobs.addAll([
+            readyJob('a.mp4')
+              ..status = JobStatus.done
+              ..outputPath = 'a_nowm.mp4',
+            readyJob('b.mp4'),
+          ]);
+    await tester.pumpWidget(WmRemoverApp(controller: controller));
+    await tester.tap(find.byTooltip('Buka folder'));
+    expect(opened, ['a_nowm.mp4']);
+  });
+
   testWidgets('pengaturan mengubah kualitas', (tester) async {
     final controller = AppController();
     await tester.pumpWidget(WmRemoverApp(controller: controller));
