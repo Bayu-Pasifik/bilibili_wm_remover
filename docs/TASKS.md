@@ -20,7 +20,7 @@ Acuan: [PRD.md](PRD.md), [DESIGN.md](DESIGN.md). Pengerjaan dimulai setelah doku
 
 ## Fase 4: Verifikasi
 - [x] T11. `flutter analyze` dan `flutter test` bersih
-- [ ] T12. Uji end-to-end dengan video sintetis (termasuk nama file Mandarin dan spasi)
+- [x] T12. Uji end-to-end dengan video sintetis (termasuk nama file Mandarin dan spasi)
 - [ ] T13. `flutter build windows`, uji aplikasi, kalibrasi preset dengan video Bilibili asli
 - [ ] T14. Perbarui README (cara pakai dan syarat ffmpeg)
 
