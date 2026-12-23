@@ -38,8 +38,11 @@ class AppController extends ChangeNotifier {
   final List<VideoJob> jobs = [];
   VideoJob? selected;
 
-  /// Berlaku untuk semua video dalam antrean.
-  final List<WmRegion> regions = [WmRegion.topRight];
+  /// Berlaku untuk semua video yang tidak punya kotak sendiri.
+  final List<WmRegion> sharedRegions = [WmRegion.topRight];
+
+  /// Kotak yang sedang diedit: milik video terpilih atau kotak bersama.
+  List<WmRegion> get regions => selected?.ownRegions ?? sharedRegions;
   int activeRegion = 0;
   final List<WmPreset> presets = [];
 
@@ -90,7 +93,7 @@ class AppController extends ChangeNotifier {
     if (data['regions'] case final List list) {
       final saved = [for (final item in list) ?WmRegion.fromJson(item)];
       if (saved.isNotEmpty) {
-        regions
+        sharedRegions
           ..clear()
           ..addAll(saved);
       }
@@ -112,8 +115,19 @@ class AppController extends ChangeNotifier {
 
   /// Dipanggil setelah kotak selesai digeser, bukan di setiap gerakan.
   void saveRegions() => _save({
-    'regions': [for (final r in regions) r.toJson()],
+    'regions': [for (final r in sharedRegions) r.toJson()],
   });
+
+  bool get hasOwnRegions => selected?.ownRegions != null;
+
+  /// Saat dinyalakan, kotak khusus dimulai dari salinan kotak bersama.
+  void setOwnRegions(bool value) {
+    final job = selected;
+    if (busy || job == null) return;
+    job.ownRegions = value ? List.of(sharedRegions) : null;
+    activeRegion = 0;
+    _regionsChanged();
+  }
 
   /// `false` jika folder tidak berisi ffmpeg dan ffprobe.
   Future<bool> useFfmpegDirectory(String dir) async {
@@ -163,6 +177,7 @@ class AppController extends ChangeNotifier {
 
   Future<void> select(VideoJob job) {
     selected = job;
+    activeRegion = 0;
     framePath = null;
     showResult = false;
     final duration = job.info?.duration ?? Duration.zero;
@@ -296,10 +311,10 @@ class AppController extends ChangeNotifier {
 
   Future<void> start() async {
     final service = _service;
-    if (service == null || !canStart || regions.isEmpty) return;
+    if (service == null || !canStart) return;
     busy = true;
     final token = _cancel = CancelToken();
-    final snapshot = List<WmRegion>.of(regions);
+    final shared = List<WmRegion>.of(sharedRegions);
     var done = 0;
     var failed = 0;
     String? lastOutput;
@@ -320,7 +335,7 @@ class AppController extends ChangeNotifier {
         await service.process(
           input: job.path,
           output: output,
-          regions: snapshot,
+          regions: job.ownRegions ?? shared,
           info: job.info!,
           crf: crf,
           cancel: token,

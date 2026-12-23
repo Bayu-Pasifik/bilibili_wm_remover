@@ -1,4 +1,5 @@
 import 'video_info.dart';
+import 'wm_region.dart';
 
 enum JobStatus { loading, ready, processing, done, failed, cancelled }
 
@@ -7,6 +8,9 @@ class VideoJob {
 
   final String path;
   VideoInfo? info;
+
+  /// `null` berarti memakai kotak bersama.
+  List<WmRegion>? ownRegions;
   JobStatus status = JobStatus.loading;
   double progress = 0;
   String? error;

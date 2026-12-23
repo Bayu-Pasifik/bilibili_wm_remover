@@ -23,7 +23,9 @@ class JobList extends StatelessWidget {
     final info = job.info;
     final status = switch (job.status) {
       JobStatus.loading => 'Membaca...',
-      JobStatus.ready => '${info!.width}x${info.height}',
+      JobStatus.ready =>
+        '${info!.width}x${info.height}'
+            '${job.ownRegions == null ? '' : ' · kotak khusus'}',
       JobStatus.processing => 'Memproses ${(job.progress * 100).round()}%',
       JobStatus.done => 'Selesai: ${p.basename(job.outputPath!)}',
       JobStatus.failed => job.error ?? 'Gagal',

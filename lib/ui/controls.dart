@@ -79,6 +79,12 @@ class Controls extends StatelessWidget {
               label: const Text('Hapus kotak'),
             ),
             FilterChip(
+              label: const Text('Khusus video ini'),
+              tooltip: 'Kotak berbeda hanya untuk video terpilih',
+              selected: controller.hasOwnRegions,
+              onSelected: editable ? controller.setOwnRegions : null,
+            ),
+            FilterChip(
               label: const Text('Pratinjau hasil'),
               selected: controller.showResult,
               onSelected: duration == null ? null : controller.setShowResult,
