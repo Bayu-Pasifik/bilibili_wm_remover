@@ -23,6 +23,7 @@ lib/
   models/
     wm_region.dart           # kotak relatif (0..1), konversi ke piksel
     video_job.dart           # file, info video, status, progress
+    video_info.dart          # resolusi, durasi, audio
   services/
     ffmpeg_locator.dart      # cari ffmpeg/ffprobe
     ffmpeg_service.dart      # probe, ambil frame, proses, batal
@@ -32,6 +33,8 @@ lib/
   ui/
     home_page.dart
     preview_canvas.dart      # frame + kotak yang bisa digeser/diubah ukurannya
+    controls.dart            # slider waktu, preset, tombol proses
+    settings_dialog.dart
     job_list.dart
 ```
 

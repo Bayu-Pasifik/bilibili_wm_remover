@@ -1,17 +1,41 @@
-# bilibili_wm_remover
+# Bilibili WM Remover
 
-A new Flutter project.
+Aplikasi desktop Windows (Flutter) untuk menghilangkan watermark pada video hasil unduhan Bilibili. Area watermark ditambal memakai filter `delogo` dari ffmpeg.
 
-## Getting Started
+## Syarat
 
-This project is a starting point for a Flutter application.
+- `ffmpeg.exe` dan `ffprobe.exe`, lewat `PATH` atau dipilih dari Pengaturan.
+- Untuk build: Flutter dan Visual Studio Build Tools (C++).
 
-A few resources to get you started if this is your first Flutter project:
+## Menjalankan
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```
+flutter run -d windows
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Build rilis: `flutter build windows`, hasilnya di `build\windows\x64\runner\Release\`. Salin seluruh folder itu, bukan hanya file `.exe`.
+
+## Cara pakai
+
+1. **Tambah video** (bisa banyak sekaligus).
+2. Geser kotak ke atas watermark. Ubah ukurannya lewat pegangan di pojok kanan bawah.
+3. Geser slider waktu dan aktifkan **Pratinjau hasil** untuk memeriksa.
+4. **Proses**. Hasil tersimpan sebagai `<nama>_nowm.mp4`, file asli tidak diubah.
+
+Posisi kotak berlaku untuk semua video dalam antrean dan mengikuti skala resolusi. Video dengan posisi watermark berbeda sebaiknya diproses terpisah.
+
+## Batasan
+
+- Area yang ditambal bisa terlihat buram, terutama pada latar yang ramai.
+- Video di-encode ulang (H.264). Subtitle di dalam file tidak disalin.
+- Watermark yang berpindah posisi tidak didukung.
+
+## Pengujian
+
+```
+flutter analyze
+flutter test
+flutter test integration_test -d windows
+```
+
+Dokumen: [PRD](docs/PRD.md), [Design](docs/DESIGN.md), [Tasks](docs/TASKS.md).

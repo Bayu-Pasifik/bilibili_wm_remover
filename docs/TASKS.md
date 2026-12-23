@@ -21,8 +21,9 @@ Acuan: [PRD.md](PRD.md), [DESIGN.md](DESIGN.md). Pengerjaan dimulai setelah doku
 ## Fase 4: Verifikasi
 - [x] T11. `flutter analyze` dan `flutter test` bersih
 - [x] T12. Uji end-to-end dengan video sintetis (termasuk nama file Mandarin dan spasi)
-- [ ] T13. `flutter build windows`, uji aplikasi, kalibrasi preset dengan video Bilibili asli
-- [ ] T14. Perbarui README (cara pakai dan syarat ffmpeg)
+- [x] T13. `flutter build windows`, uji aplikasi dengan integration test di Windows
+- [ ] T13b. Kalibrasi preset dengan video Bilibili asli (menunggu file contoh)
+- [x] T14. Perbarui README (cara pakai dan syarat ffmpeg)
 
 ## Definisi selesai
 Semua kriteria sukses di PRD bagian 8 terpenuhi.
