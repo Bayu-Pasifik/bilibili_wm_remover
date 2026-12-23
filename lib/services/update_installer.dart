@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:archive/archive_io.dart';
 import 'package:path/path.dart' as p;
 
 import 'update_service.dart';
@@ -78,16 +79,12 @@ class UpdateInstaller {
     bool restart = true,
   }) async {
     final source = p.join(work.path, 'new');
-    String quote(String text) => "'${text.replaceAll("'", "''")}'";
-    final result = await Process.run('powershell', [
-      '-NoProfile',
-      '-NonInteractive',
-      '-Command',
-      'Expand-Archive -LiteralPath ${quote(zip.path)} '
-          '-DestinationPath ${quote(source)} -Force',
-    ]);
-    if (result.exitCode != 0 ||
-        !File(p.join(source, p.basename(executable))).existsSync()) {
+    try {
+      await extractFileToDisk(zip.path, source);
+    } catch (e) {
+      throw UpdateException('Paket update tidak bisa diekstrak: $e');
+    }
+    if (!File(p.join(source, p.basename(executable))).existsSync()) {
       throw const UpdateException('Paket update rusak atau tidak lengkap.');
     }
     final script = File(p.join(work.path, 'install.ps1'));

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:archive/archive_io.dart';
 import 'package:bilibili_wm_remover/services/update_installer.dart';
 import 'package:bilibili_wm_remover/services/update_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,17 +25,7 @@ void main() {
     File(p.join(pkg.parent.path, exeName)).writeAsStringSync('baru');
     File(p.join(pkg.path, 'a.bin')).writeAsStringSync('aset');
     final zip = p.join(temp.path, 'update.zip');
-    final result = await Process.run(
-      'powershell',
-      [
-        '-NoProfile',
-        '-Command',
-        r'Compress-Archive -Path (Join-Path $env:PKG "*") '
-            r'-DestinationPath $env:ZIP',
-      ],
-      environment: {'PKG': pkg.parent.path, 'ZIP': zip},
-    );
-    expect(result.exitCode, 0, reason: '${result.stderr}');
+    await ZipFileEncoder().zipDirectory(pkg.parent, filename: zip);
     return File(zip);
   }
 
