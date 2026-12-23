@@ -32,10 +32,7 @@ void main() {
               'tag_name': 'v2.0.0',
               'html_url': '${url('page')}',
               'assets': [
-                {
-                  'name': packageName,
-                  'browser_download_url': '${url('zip')}',
-                },
+                {'name': packageName, 'browser_download_url': '${url('zip')}'},
                 {
                   'name': '$packageName.sha256',
                   'browser_download_url': '${url('sum')}',

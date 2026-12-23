@@ -2,12 +2,14 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../state/app_controller.dart';
+import '../state/update_controller.dart';
 
 class SettingsDialog extends StatelessWidget {
   const SettingsDialog({
     super.key,
     required this.controller,
     required this.onChooseFfmpeg,
+    this.updater,
   });
 
   static const qualities = {
@@ -18,6 +20,7 @@ class SettingsDialog extends StatelessWidget {
 
   final AppController controller;
   final Future<void> Function() onChooseFfmpeg;
+  final UpdateController? updater;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +29,7 @@ class SettingsDialog extends StatelessWidget {
       content: SizedBox(
         width: 420,
         child: ListenableBuilder(
-          listenable: controller,
+          listenable: Listenable.merge([controller, updater]),
           builder: (context, _) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -67,6 +70,7 @@ class SettingsDialog extends StatelessWidget {
                 subtitle: Text(controller.ffmpegDirectory ?? 'Belum ditemukan'),
                 onTap: controller.busy ? null : onChooseFfmpeg,
               ),
+              if (updater case final updater?) _versionTile(updater),
             ],
           ),
         ),
@@ -79,4 +83,17 @@ class SettingsDialog extends StatelessWidget {
       ],
     );
   }
+
+  Widget _versionTile(UpdateController updater) => ListTile(
+    title: Text('Versi ${updater.currentVersion ?? '-'}'),
+    subtitle: Text(switch (updater.status) {
+      UpdateStatus.idle => 'Klik untuk cek update',
+      UpdateStatus.checking => 'Memeriksa...',
+      UpdateStatus.upToDate => 'Sudah versi terbaru',
+      UpdateStatus.available => 'Versi ${updater.release!.version} tersedia',
+      UpdateStatus.downloading => 'Mengunduh update...',
+      UpdateStatus.failed => updater.message!,
+    }),
+    onTap: updater.working ? null : updater.check,
+  );
 }

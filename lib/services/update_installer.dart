@@ -93,15 +93,26 @@ class UpdateInstaller {
     final script = File(p.join(work.path, 'install.ps1'));
     await script.writeAsString(_script);
     return [
-      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
-      '-WindowStyle', 'Hidden',
-      '-File', script.path,
-      '-AppId', '$appId',
-      '-Source', source,
-      '-Target', installDir,
-      '-Exe', restart ? executable : '',
-      '-Backup', p.join(work.path, 'backup'),
-      '-Log', p.join(work.path, 'install.log'),
+      '-NoProfile',
+      '-NonInteractive',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-WindowStyle',
+      'Hidden',
+      '-File',
+      script.path,
+      '-AppId',
+      '$appId',
+      '-Source',
+      source,
+      '-Target',
+      installDir,
+      '-Exe',
+      restart ? executable : '',
+      '-Backup',
+      p.join(work.path, 'backup'),
+      '-Log',
+      p.join(work.path, 'install.log'),
     ];
   }
 

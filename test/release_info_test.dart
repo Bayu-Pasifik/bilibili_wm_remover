@@ -3,17 +3,20 @@ import 'dart:convert';
 import 'package:bilibili_wm_remover/services/release_info.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-String release({String tag = 'v1.2.0', bool pre = false, List<String>? names}) =>
-    jsonEncode({
-      'tag_name': tag,
-      'prerelease': pre,
-      'body': 'catatan',
-      'html_url': 'https://example.com/r',
-      'assets': [
-        for (final name in names ?? [packageName, '$packageName.sha256'])
-          {'name': name, 'browser_download_url': 'https://example.com/$name'},
-      ],
-    });
+String release({
+  String tag = 'v1.2.0',
+  bool pre = false,
+  List<String>? names,
+}) => jsonEncode({
+  'tag_name': tag,
+  'prerelease': pre,
+  'body': 'catatan',
+  'html_url': 'https://example.com/r',
+  'assets': [
+    for (final name in names ?? [packageName, '$packageName.sha256'])
+      {'name': name, 'browser_download_url': 'https://example.com/$name'},
+  ],
+});
 
 void main() {
   test('perbandingan versi', () {

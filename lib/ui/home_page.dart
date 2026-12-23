@@ -2,16 +2,19 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../state/app_controller.dart';
+import '../state/update_controller.dart';
 import 'controls.dart';
 import 'job_list.dart';
 import 'preview_canvas.dart';
 import 'settings_dialog.dart';
+import 'update_banner.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, this.controller});
+  const HomePage({super.key, this.controller, this.updater});
 
   /// Untuk pengujian; jika null dibuat dan diinisialisasi di sini.
   final AppController? controller;
+  final UpdateController? updater;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -19,11 +22,16 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late final AppController controller;
+  UpdateController? updater;
 
   @override
   void initState() {
     super.initState();
     controller = widget.controller ?? (AppController()..init());
+    // Cek otomatis hanya pada aplikasi sungguhan, bukan saat pengujian.
+    updater =
+        widget.updater ??
+        (widget.controller == null ? (UpdateController()..check()) : null);
   }
 
   @override
@@ -70,6 +78,7 @@ class _HomePageState extends State<HomePage> {
               builder: (_) => SettingsDialog(
                 controller: controller,
                 onChooseFfmpeg: _chooseFfmpeg,
+                updater: updater,
               ),
             ),
           ),
@@ -79,6 +88,8 @@ class _HomePageState extends State<HomePage> {
         listenable: controller,
         builder: (context, _) => Column(
           children: [
+            if (updater case final updater?)
+              UpdateBanner(updater: updater, app: controller),
             if (!controller.hasFfmpeg && !controller.initializing)
               MaterialBanner(
                 content: const Text('ffmpeg belum ditemukan.'),
